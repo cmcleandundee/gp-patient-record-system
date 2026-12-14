@@ -1,1 +1,35 @@
-/* Patient record system styles */
+:root {
+  color-scheme: light;
+  --navy: #112b40;
+  --ink: #1b3144;
+  --muted: #4e6475;
+  --canvas: #f2f6f8;
+  --line: #cfdae1;
+  --blue: #175f88;
+  --blue-light: #e9f2f8;
+  --danger: #9e2836;
+  --radius: 10px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 15px/1.5 "Inter", system-ui, sans-serif; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; color: var(--ink); }
+button, input, select, textarea {
+  min-height: 44px; border: 1px solid var(--line); border-radius: 7px; background: #fff;
+}
+button { padding: 8px 14px; font-weight: 640; }
+button:hover { background: #f0f6fa; border-color: #9cb4c5; }
+button:disabled { cursor: not-allowed; opacity: .6; }
+button.primary { background: #175f88; border-color: #175f88; color: #fff; }
+button.primary:hover { background: #104d71; border-color: #104d71; }
+:focus-visible { outline: 3px solid #185e98; outline-offset: 3px; }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1 { font-size: clamp(26px, 3vw, 37px); letter-spacing: -.055em; line-height: 1.13; }
+h2 { font-size: 19px; letter-spacing: -.025em; }
+h3 { font-size: 17px; }
+p, small, dt { color: var(--muted); }
+small { font-size: 13px; }
+.skip-link { position: absolute; z-index: 5; left: 14px; top: 8px; background: #fff; padding: 9px 12px; transform: translateY(-150%); }
+.skip-link:focus { transform: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
