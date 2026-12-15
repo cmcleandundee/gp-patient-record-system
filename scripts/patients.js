@@ -37,3 +37,7 @@ function bmiCategory(bmi) {
 function displayBmi(bmi) {
   return bmi.toFixed(2);
 }
+
+function isInRange(number, min, max) {
+  return Number.isFinite(number) && number >= min && number <= max;
+}
