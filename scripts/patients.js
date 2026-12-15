@@ -33,3 +33,7 @@ function bmiCategory(bmi) {
   if (bmi < 30) return 'Overweight';
   return 'Obese';
 }
+
+function displayBmi(bmi) {
+  return bmi.toFixed(2);
+}
