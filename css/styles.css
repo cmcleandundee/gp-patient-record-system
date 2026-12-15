@@ -80,3 +80,18 @@ textarea { resize: vertical; }
 button.quiet, .back, .patient-name { border: 0; background: transparent; color: var(--blue); }
 button.quiet, .back { padding-inline: 0; }
 button.quiet:hover, .back:hover, .patient-name:hover { text-decoration: underline; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: 10px 12px; border-top: 1px solid var(--line); }
+th { background: #f1f6f9; color: #365165; font-size: 13px; white-space: nowrap; }
+th:first-child, td:first-child { padding-left: 20px; }
+th:last-child, td:last-child { padding-right: 20px; }
+td { font-variant-numeric: tabular-nums; }
+tbody tr:hover { background: #f8fbfd; }
+td small, .patient-card small { display: block; }
+td.patient-cell { width: 32%; }
+button.patient-name { display: block; padding: 0; text-align: left; overflow-wrap: anywhere; line-height: 1.25; }
+.badge { display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.badge[data-category="Underweight"] { background: #e8effa; color: #233f75; }
+.badge[data-category="Normal"] { background: #e6f3ed; color: #1e6141; }
+.badge[data-category="Overweight"] { background: #fff2da; color: #704807; }
+.badge[data-category="Obese"] { background: #fae8eb; color: #8a2b45; }
