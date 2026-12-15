@@ -95,3 +95,9 @@ button.patient-name { display: block; padding: 0; text-align: left; overflow-wra
 .badge[data-category="Normal"] { background: #e6f3ed; color: #1e6141; }
 .badge[data-category="Overweight"] { background: #fff2da; color: #704807; }
 .badge[data-category="Obese"] { background: #fae8eb; color: #8a2b45; }
+.patient-cards { display: none; list-style: none; margin: 0; padding: 0; }
+.empty { text-align: center; padding: 36px 20px; border-top: 1px solid var(--line); }
+.empty p { margin: 5px 0 14px; }
+.notice { padding: 10px 13px; margin-bottom: 14px; border: 1px solid; border-radius: 7px; overflow-wrap: anywhere; }
+.notice.error { color: #862535; background: #fff0f1; border-color: #e9aeb8; }
+.notice.success { color: #1b5c3e; background: #ebf7ee; border-color: #b4d7c1; }
