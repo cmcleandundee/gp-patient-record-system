@@ -26,3 +26,10 @@ function calculateAge(value) {
 function calculateBmi(patient) {
   return patient.weightKg * 10000 / (patient.heightCm * patient.heightCm);
 }
+
+function bmiCategory(bmi) {
+  if (bmi < 18.5) return 'Underweight';
+  if (bmi < 25) return 'Normal';
+  if (bmi < 30) return 'Overweight';
+  return 'Obese';
+}
