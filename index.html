@@ -72,6 +72,17 @@
       </section>
     </main>
   </div>
+  <template id="row-template">
+    <tr><td class="patient-cell"><button type="button" class="patient-name" data-open></button><small data-field="id"></small></td>
+      <td data-field="sex"></td><td data-field="age"></td><td data-field="bmi"></td><td><span class="badge" data-field="category"></span></td></tr>
+  </template>
+  <template id="card-template">
+    <li class="patient-card">
+      <div class="card-head"><div><button type="button" class="patient-name" data-open></button><small data-field="id"></small></div>
+        <span class="badge" data-field="category"></span></div>
+      <dl><div><dt>Sex</dt><dd data-field="sex"></dd></div><div><dt>Age</dt><dd data-field="age"></dd></div><div><dt>BMI</dt><dd data-field="bmi"></dd></div></dl>
+    </li>
+  </template>
   <script src="scripts/patients.js" defer></script>
   <script src="scripts/app.js" defer></script>
 </body>
