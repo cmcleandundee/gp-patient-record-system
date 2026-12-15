@@ -30,7 +30,9 @@ function calculateAge(value) {
 }
 
 function calculateBmi(patient) {
-  return patient.weightKg * 10000 / (patient.heightCm * patient.heightCm);
+  const bmi = patient.weightKg * 10000 / (patient.heightCm * patient.heightCm);
+  // Remove floating-point noise at exact BMI cutoffs.
+  return Math.round(bmi * 1e12) / 1e12;
 }
 
 function bmiCategory(bmi) {
