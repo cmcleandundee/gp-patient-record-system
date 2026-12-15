@@ -52,3 +52,9 @@ function displayBmi(bmi) {
 function isInRange(number, min, max) {
   return Number.isFinite(number) && number >= min && number <= max;
 }
+
+function findMatchingPatients(patients, filters) {
+  return patients.filter(function (patient) {
+    return patientName(patient).toLowerCase().includes(filters.query);
+  });
+}
