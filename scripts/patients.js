@@ -43,7 +43,10 @@ function bmiCategory(bmi) {
 }
 
 function displayBmi(bmi) {
-  return bmi.toFixed(2);
+  const shown = bmi.toFixed(2);
+  // Use the cutoff when rounding would put the number in the next group.
+  if (bmiCategory(Number(shown)) !== bmiCategory(bmi)) return 'Below ' + shown;
+  return shown;
 }
 
 function isInRange(number, min, max) {
