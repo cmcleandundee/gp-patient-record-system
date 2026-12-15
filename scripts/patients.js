@@ -22,3 +22,7 @@ function calculateAge(value) {
   const date = new Date(year, month - 1, day);
   return new Date().getFullYear() - year;
 }
+
+function calculateBmi(patient) {
+  return patient.weightKg * 10000 / (patient.heightCm * patient.heightCm);
+}
