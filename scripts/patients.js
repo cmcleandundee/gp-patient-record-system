@@ -23,7 +23,10 @@ function calculateAge(value) {
   if (date.getFullYear() !== year || date.getMonth() + 1 !== month || date.getDate() !== day) {
     return NaN;
   }
-  return new Date().getFullYear() - year;
+  let age = new Date().getFullYear() - year;
+  const birthdayThisYear = new Date(new Date().getFullYear(), month - 1, day);
+  if (new Date() < birthdayThisYear) age--;
+  return age;
 }
 
 function calculateBmi(patient) {
