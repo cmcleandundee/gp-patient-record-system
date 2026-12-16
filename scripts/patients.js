@@ -58,3 +58,16 @@ function findMatchingPatients(patients, filters) {
     return patientName(patient).toLowerCase().includes(filters.query);
   });
 }
+
+function validName(value, max) {
+  return value.length >= 2 && value.length <= max && /^\p{L}+(?:[ ’'\-]\p{L}+)*$/u.test(value);
+}
+
+function validatePatient(patient) {
+  const errors = {};
+  if (!validName(patient.firstName, 20)) errors.firstName = 'Enter 2 to 20 characters. Spaces, hyphens and apostrophes can go between letters.';
+  if (!validName(patient.lastName, 30)) errors.lastName = 'Enter 2 to 30 characters. Spaces, hyphens and apostrophes can go between letters.';
+  if (!isInRange(calculateAge(patient.dob), 0, 120)) errors.dob = 'Enter a real date of birth for someone aged 0 to 120.';
+  if (patient.sex !== 'Female' && patient.sex !== 'Male') errors.sex = 'Select Female or Male.';
+  return errors;
+}
