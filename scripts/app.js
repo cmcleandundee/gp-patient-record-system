@@ -72,6 +72,7 @@ function openForm(patient) {
   document.getElementById('form-heading').textContent = patient ? 'Edit patient' : 'Add patient';
   document.getElementById('form-intro').textContent = patient
     ? patientName(patient) + ' · ' + patient.id : 'Enter fictional patient information.';
+  for (const name of fieldNames) updateFieldError(name, '');
   const save = document.getElementById('save-patient');
   save.textContent = patient ? 'Save changes' : 'Save patient';
   renderPreview();
