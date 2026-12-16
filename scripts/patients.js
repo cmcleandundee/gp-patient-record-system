@@ -1,1 +1,60 @@
 'use strict';
+
+const storageKey = 'gp_patient_record_system_v1';
+const categories = ['Underweight', 'Normal', 'Overweight', 'Obese'];
+
+const samplePatients = [
+  { id: 'P-1001', firstName: 'Amelia', lastName: 'Fraser', dob: '1984-03-16', sex: 'Female', heightCm: 168, weightKg: 65.2, mobile: '07700900001', email: 'amelia.fraser@example.test', healthInfo: 'Fictional demonstration record.' },
+  { id: 'P-1002', firstName: 'James', lastName: 'Murray', dob: '1970-10-02', sex: 'Male', heightCm: 181, weightKg: 88.5, mobile: '07700900002', email: 'james.murray@example.test', healthInfo: '' },
+  { id: 'P-1003', firstName: 'Sophie', lastName: 'Campbell', dob: '1996-08-25', sex: 'Female', heightCm: 162, weightKg: 46, mobile: '07700900003', email: 'sophie.campbell@example.test', healthInfo: '' },
+  { id: 'P-1004', firstName: 'Oliver', lastName: 'Stewart', dob: '1961-06-17', sex: 'Male', heightCm: 178, weightKg: 100, mobile: '07700900004', email: 'oliver.stewart@example.test', healthInfo: '' },
+  { id: 'P-1005', firstName: 'Isla', lastName: 'Robertson', dob: '1968-12-09', sex: 'Female', heightCm: 165, weightKg: 74.2, mobile: '07700900005', email: 'isla.robertson@example.test', healthInfo: '' },
+  { id: 'P-1006', firstName: 'Maya', lastName: 'Cameron', dob: '1954-06-02', sex: 'Female', heightCm: 169, weightKg: 84, mobile: '07700900006', email: 'maya.cameron@example.test', healthInfo: '' }
+];
+
+function patientName(patient) {
+  return patient.firstName + ' ' + patient.lastName;
+}
+
+function calculateAge(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() + 1 !== month || date.getDate() !== day) {
+    return NaN;
+  }
+  let age = new Date().getFullYear() - year;
+  const birthdayThisYear = new Date(new Date().getFullYear(), month - 1, day);
+  if (new Date() < birthdayThisYear) age--;
+  return age;
+}
+
+function calculateBmi(patient) {
+  const bmi = patient.weightKg * 10000 / (patient.heightCm * patient.heightCm);
+  // Remove floating-point noise at exact BMI cutoffs.
+  return Math.round(bmi * 1e12) / 1e12;
+}
+
+function bmiCategory(bmi) {
+  if (bmi < 18.5) return 'Underweight';
+  if (bmi < 25) return 'Normal';
+  if (bmi < 30) return 'Overweight';
+  return 'Obese';
+}
+
+function displayBmi(bmi) {
+  const shown = bmi.toFixed(2);
+  // Use the cutoff when rounding would put the number in the next group.
+  if (bmiCategory(Number(shown)) !== bmiCategory(bmi)) return 'Below ' + shown;
+  return shown;
+}
+
+function isInRange(number, min, max) {
+  return Number.isFinite(number) && number >= min && number <= max;
+}
+
+function findMatchingPatients(patients, filters) {
+  return patients.filter(function (patient) {
+    return patientName(patient).toLowerCase().includes(filters.query);
+  });
+}
