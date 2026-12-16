@@ -75,3 +75,40 @@ function validatePatient(patient) {
   if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(patient.email)) errors.email = 'Enter an email address like name@example.test.';
   return errors;
 }
+
+function nextAvailableNumber(patients) {
+  let greatest = 1000;
+  for (const patient of patients) {
+    greatest = Math.max(greatest, Number(patient.id.slice(2)));
+  }
+  return greatest + 1;
+}
+
+function usableStoredPatient(patient) {
+  const textFields = ['firstName', 'lastName', 'dob', 'mobile', 'email', 'healthInfo'];
+  return patient && /^P-[0-9]+$/.test(patient.id)
+    && Number.isSafeInteger(Number(patient.id.slice(2)))
+    && textFields.every(function (field) { return typeof patient[field] === 'string'; })
+    && Number.isFinite(calculateAge(patient.dob))
+    && (patient.sex === 'Female' || patient.sex === 'Male')
+    && isInRange(patient.heightCm, 30, 200)
+    && isInRange(patient.weightKg, 1, 200);
+}
+
+function loadRegistry() {
+  const savedValue = localStorage.getItem(storageKey);
+  if (savedValue === null) {
+    return { patients: samplePatients.slice(), nextNumber: nextAvailableNumber(samplePatients), savedValue };
+  }
+  const saved = JSON.parse(savedValue);
+  const patients = Array.isArray(saved) ? saved : saved.patients;
+  if (!Array.isArray(patients) || !patients.every(usableStoredPatient)) throw new Error('Invalid records');
+  if (!patients.length) return { patients: samplePatients.slice(), nextNumber: nextAvailableNumber(samplePatients), savedValue };
+  return { patients, nextNumber: 1001 + patients.length, savedValue };
+}
+
+function storeRegistry(patients, nextNumber) {
+  const savedValue = JSON.stringify({ patients, nextNumber });
+  localStorage.setItem(storageKey, savedValue);
+  return { savedValue };
+}

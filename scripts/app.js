@@ -1,6 +1,6 @@
 'use strict';
 
-const registry = { patients: samplePatients.slice(), nextNumber: 1007 };
+const registry = loadRegistry();
 const form = document.getElementById('patient-form');
 const search = document.getElementById('search');
 const sexFilter = document.getElementById('sex-filter');
@@ -74,6 +74,7 @@ function openForm(patient) {
     ? patientName(patient) + ' · ' + patient.id : 'Enter fictional patient information.';
   const save = document.getElementById('save-patient');
   save.textContent = patient ? 'Save changes' : 'Save patient';
+  renderPreview();
   showView('form');
 }
 
@@ -138,9 +139,11 @@ function renderRegister() {
 
 document.addEventListener('click', function (event) {
   const navigation = event.target.closest('[data-view]');
-  if (navigation) showView(navigation.dataset.view === 'add' ? 'form' : navigation.dataset.view);
+  if (navigation) requestView(navigation.dataset.view);
 });
 search.addEventListener('input', renderRegister);
+form.addEventListener('input', renderPreview);
+form.addEventListener('submit', savePatient);
 
 renderRegister();
 
@@ -152,4 +155,46 @@ function renderPreview() {
   document.getElementById('preview-age').textContent = isInRange(age, 0, 120) ? age + ' years' : '—';
   document.getElementById('preview-bmi').textContent = measured ? displayBmi(bmi) : '—';
   document.getElementById('preview-category').textContent = measured ? bmiCategory(bmi) : '—';
+}
+
+function commitRegistry(patients, nextNumber) {
+  const result = storeRegistry(patients, nextNumber);
+  // Update the screen's data only after the browser has saved it.
+  registry.patients = patients;
+  registry.nextNumber = nextNumber;
+  registry.savedValue = result.savedValue;
+}
+
+function reportFormError(message) {
+  showNotice('form-message', message);
+  const notice = document.getElementById('form-message');
+  notice.tabIndex = -1;
+  notice.focus();
+}
+
+function savePatient(event) {
+  event.preventDefault();
+  const patient = readForm();
+  const errors = validatePatient(patient);
+  for (const name of fieldNames) updateFieldError(name, errors[name]);
+  const invalidFields = Object.keys(errors);
+  if (invalidFields.length) {
+    const noun = invalidFields.length === 1 ? ' field.' : ' fields.';
+    showNotice('form-message', 'Check ' + invalidFields.length + ' highlighted' + noun);
+    form.elements[invalidFields[0]].focus();
+    return;
+  }
+
+  const updated = registry.patients.slice();
+  patient.id = 'P-' + registry.nextNumber;
+  updated.push(patient);
+  const error = commitRegistry(updated, registry.nextNumber + 1);
+  if (error) {
+    reportFormError(error);
+    return;
+  }
+  editingId = '';
+  renderRegister();
+  showNotice('status', 'Patient added.');
+  showView('register');
 }
