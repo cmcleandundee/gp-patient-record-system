@@ -69,5 +69,9 @@ function validatePatient(patient) {
   if (!validName(patient.lastName, 30)) errors.lastName = 'Enter 2 to 30 characters. Spaces, hyphens and apostrophes can go between letters.';
   if (!isInRange(calculateAge(patient.dob), 0, 120)) errors.dob = 'Enter a real date of birth for someone aged 0 to 120.';
   if (patient.sex !== 'Female' && patient.sex !== 'Male') errors.sex = 'Select Female or Male.';
+  if (!isInRange(patient.heightCm, 30, 200)) errors.heightCm = 'Enter a height between 30 and 200 cm.';
+  if (!isInRange(patient.weightKg, 1, 200)) errors.weightKg = 'Enter a weight between 1 and 200 kg.';
+  if (!/^07[0-9]{9}$/.test(patient.mobile)) errors.mobile = 'Enter 11 digits starting with 07, without spaces.';
+  if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(patient.email)) errors.email = 'Enter an email address like name@example.test.';
   return errors;
 }
