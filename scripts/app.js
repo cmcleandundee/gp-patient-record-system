@@ -75,6 +75,7 @@ function openForm(patient) {
   for (const name of fieldNames) updateFieldError(name, '');
   const save = document.getElementById('save-patient');
   save.textContent = patient ? 'Save changes' : 'Save patient';
+  save.disabled = Boolean(registry.warning);
   renderPreview();
   showView('form');
 }
