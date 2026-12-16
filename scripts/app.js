@@ -143,3 +143,10 @@ document.addEventListener('click', function (event) {
 search.addEventListener('input', renderRegister);
 
 renderRegister();
+
+function renderPreview() {
+  const patient = readForm();
+  document.getElementById('preview-age').textContent = calculateAge(patient.dob) + ' years';
+  document.getElementById('preview-bmi').textContent = displayBmi(calculateBmi(patient));
+  document.getElementById('preview-category').textContent = bmiCategory(calculateBmi(patient));
+}
