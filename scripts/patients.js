@@ -107,10 +107,16 @@ function loadRegistry() {
   }
   try {
     const saved = JSON.parse(savedValue);
+    // The first mockup stored the patient array on its own.
     const patients = Array.isArray(saved) ? saved : saved.patients;
     if (!Array.isArray(patients) || !patients.every(usableStoredPatient)) throw new Error('Invalid records');
-    if (!patients.length) return { patients: samplePatients.slice(), nextNumber: nextAvailableNumber(samplePatients), savedValue };
-    return { patients, nextNumber: 1001 + patients.length, savedValue };
+    if (new Set(patients.map(function (patient) { return patient.id; })).size !== patients.length) {
+      throw new Error('Duplicate IDs');
+    }
+    const minimumNumber = nextAvailableNumber(patients);
+    const nextNumber = Array.isArray(saved) ? minimumNumber : saved.nextNumber;
+    if (!Number.isSafeInteger(nextNumber) || nextNumber < minimumNumber) throw new Error('Invalid ID counter');
+    return { patients, nextNumber, savedValue };
   } catch {
     return { patients: [], warning: 'Saved records could not be read. Your existing browser data is still there. Reload after checking browser storage.' };
   }
