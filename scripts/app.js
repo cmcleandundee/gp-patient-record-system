@@ -146,7 +146,10 @@ renderRegister();
 
 function renderPreview() {
   const patient = readForm();
-  document.getElementById('preview-age').textContent = calculateAge(patient.dob) + ' years';
-  document.getElementById('preview-bmi').textContent = displayBmi(calculateBmi(patient));
-  document.getElementById('preview-category').textContent = bmiCategory(calculateBmi(patient));
+  const age = calculateAge(patient.dob);
+  const measured = isInRange(patient.heightCm, 30, 200) && isInRange(patient.weightKg, 1, 200);
+  const bmi = measured ? calculateBmi(patient) : NaN;
+  document.getElementById('preview-age').textContent = isInRange(age, 0, 120) ? age + ' years' : '—';
+  document.getElementById('preview-bmi').textContent = measured ? displayBmi(bmi) : '—';
+  document.getElementById('preview-category').textContent = measured ? bmiCategory(bmi) : '—';
 }
