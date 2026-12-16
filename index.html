@@ -124,6 +124,37 @@
               </div>
             </fieldset>
           </div>
+          <aside class="panel calculation" aria-labelledby="calculation-heading">
+            <h2 id="calculation-heading">Live calculation</h2>
+            <p>Updates as you enter a date of birth and measurements.</p>
+            <dl><div><dt>Age</dt><dd id="preview-age">—</dd></div><div><dt>BMI</dt><dd id="preview-bmi">—</dd></div><div><dt>Category</dt><dd id="preview-category">—</dd></div></dl>
+          </aside>
+          <div class="panel form-panel form-contact">
+            <fieldset>
+              <legend>Contact and notes</legend>
+              <div class="field-grid">
+                <div class="form-field">
+                  <label for="mobile">Mobile number</label>
+                  <input id="mobile" name="mobile" type="tel" inputmode="numeric" required aria-describedby="mobile-help mobile-error">
+                  <span class="hint" id="mobile-help">11 digits, starting with 07.</span>
+                  <span class="field-error" id="mobile-error" hidden></span>
+                </div>
+                <div class="form-field">
+                  <label for="email">Email address</label>
+                  <input id="email" name="email" type="email" placeholder="patient@example.test" required aria-describedby="email-error">
+                  <span class="field-error" id="email-error" hidden></span>
+                </div>
+                <div class="form-field span-all">
+                  <label for="healthInfo">Health information <span class="optional">(optional)</span></label>
+                  <textarea id="healthInfo" name="healthInfo" rows="3"></textarea>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+          <div class="form-actions">
+            <button type="button" data-view="register">Cancel</button>
+            <button type="submit" class="primary" id="save-patient">Save patient</button>
+          </div>
         </form>
       </section>
     </main>
