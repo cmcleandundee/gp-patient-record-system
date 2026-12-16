@@ -1,12 +1,16 @@
 'use strict';
 
-const registry = { patients: samplePatients.slice() };
+const registry = { patients: samplePatients.slice(), nextNumber: 1007 };
+const form = document.getElementById('patient-form');
 const search = document.getElementById('search');
 const sexFilter = document.getElementById('sex-filter');
 const categoryFilter = document.getElementById('category-filter');
 const sort = document.getElementById('sort');
+const fieldNames = ['firstName', 'lastName', 'dob', 'sex', 'heightCm', 'weightKg', 'mobile', 'email', 'healthInfo'];
 
 let currentView = 'register';
+let editingId = '';
+let selectedId = '';
 
 function showNotice(id, message) {
   const notice = document.getElementById(id);
@@ -22,17 +26,67 @@ function makeElement(tag, text = '', className = '') {
 }
 
 function showView(view) {
-  const available = ['register', 'stats', 'form'].filter(function (name) {
-    return document.getElementById(name + '-view');
-  });
-  const shown = available.includes(view) ? view : 'register';
-  currentView = shown;
-  for (const name of available) {
-    document.getElementById(name + '-view').hidden = name !== shown;
-  }
+  currentView = view;
+  document.getElementById('register-view').hidden = view !== 'register';
+  document.getElementById('form-view').hidden = view !== 'form';
   window.scrollTo(0, 0);
-  document.getElementById(shown + '-heading').focus({ preventScroll: true });
+  document.getElementById('form-heading').hidden = view !== 'form';
+  document.getElementById('register-heading').hidden = view !== 'register';
+  const heading = document.getElementById(view + '-heading');
+  if (heading) heading.focus({ preventScroll: true });
 }
+
+function rawFormValues() {
+  return fieldNames.map(function (name) { return form.elements[name].value; });
+}
+
+function requestView(view) {
+  changeView(view);
+}
+
+function changeView(view) {
+  if (view === 'add') {
+    openForm();
+  } else {
+    if (view === 'register') renderRegister();
+    showView(view);
+  }
+}
+
+function updateFieldError(name, message) {
+  const field = form.elements[name];
+  const error = document.getElementById(name + '-error');
+  if (!error) return;
+  if (message) field.setAttribute('aria-invalid', 'true');
+  else field.removeAttribute('aria-invalid');
+  error.textContent = message || '';
+  error.hidden = !message;
+}
+
+function openForm(patient) {
+  editingId = patient ? patient.id : '';
+  form.reset();
+  for (const name of fieldNames) {
+    if (patient) form.elements[name].value = patient[name];
+  }
+  document.getElementById('form-heading').textContent = patient ? 'Edit patient' : 'Add patient';
+  document.getElementById('form-intro').textContent = patient
+    ? patientName(patient) + ' · ' + patient.id : 'Enter fictional patient information.';
+  const save = document.getElementById('save-patient');
+  save.textContent = patient ? 'Save changes' : 'Save patient';
+  showView('form');
+}
+
+function readForm() {
+  const result = {};
+  for (const name of fieldNames) result[name] = form.elements[name].value.trim();
+  result.firstName = result.firstName.normalize('NFC');
+  result.lastName = result.lastName.normalize('NFC');
+  result.heightCm = result.heightCm ? Number(result.heightCm) : NaN;
+  result.weightKg = result.weightKg ? Number(result.weightKg) : NaN;
+  return result;
+}
+
 
 function readFilters() {
   return { query: search.value.trim().toLowerCase(), sex: sexFilter.value, category: categoryFilter.value, sort: sort.value };
