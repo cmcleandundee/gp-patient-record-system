@@ -96,19 +96,35 @@ function usableStoredPatient(patient) {
 }
 
 function loadRegistry() {
-  const savedValue = localStorage.getItem(storageKey);
+  let savedValue;
+  try {
+    savedValue = localStorage.getItem(storageKey);
+  } catch {
+    return { patients: [], warning: 'Browser storage is unavailable. Enable storage and reload to access your records.' };
+  }
   if (savedValue === null) {
     return { patients: samplePatients.slice(), nextNumber: nextAvailableNumber(samplePatients), savedValue };
   }
-  const saved = JSON.parse(savedValue);
-  const patients = Array.isArray(saved) ? saved : saved.patients;
-  if (!Array.isArray(patients) || !patients.every(usableStoredPatient)) throw new Error('Invalid records');
-  if (!patients.length) return { patients: samplePatients.slice(), nextNumber: nextAvailableNumber(samplePatients), savedValue };
-  return { patients, nextNumber: 1001 + patients.length, savedValue };
+  try {
+    const saved = JSON.parse(savedValue);
+    const patients = Array.isArray(saved) ? saved : saved.patients;
+    if (!Array.isArray(patients) || !patients.every(usableStoredPatient)) throw new Error('Invalid records');
+    if (!patients.length) return { patients: samplePatients.slice(), nextNumber: nextAvailableNumber(samplePatients), savedValue };
+    return { patients, nextNumber: 1001 + patients.length, savedValue };
+  } catch {
+    return { patients: [], warning: 'Saved records could not be read. Your existing browser data is still there. Reload after checking browser storage.' };
+  }
 }
 
-function storeRegistry(patients, nextNumber) {
-  const savedValue = JSON.stringify({ patients, nextNumber });
-  localStorage.setItem(storageKey, savedValue);
-  return { savedValue };
+function storeRegistry(patients, nextNumber, loadedValue) {
+  try {
+    if (localStorage.getItem(storageKey) !== loadedValue) {
+      return { error: 'Records changed in another tab. Copy any unsaved entries, then reload before trying again.' };
+    }
+    const savedValue = JSON.stringify({ patients, nextNumber });
+    localStorage.setItem(storageKey, savedValue);
+    return { savedValue };
+  } catch {
+    return { error: 'Could not save to this browser. Check whether storage is enabled or has space, then try again.' };
+  }
 }

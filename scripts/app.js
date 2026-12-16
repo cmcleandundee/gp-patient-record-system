@@ -158,7 +158,8 @@ function renderPreview() {
 }
 
 function commitRegistry(patients, nextNumber) {
-  const result = storeRegistry(patients, nextNumber);
+  if (registry.warning) return registry.warning;
+  const result = storeRegistry(patients, nextNumber, registry.savedValue);
   // Update the screen's data only after the browser has saved it.
   registry.patients = patients;
   registry.nextNumber = nextNumber;
