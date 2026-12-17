@@ -170,6 +170,16 @@
       <button type="button" class="primary" id="edit-patient">Edit patient</button>
     </footer>
   </dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-heading" aria-describedby="delete-message">
+    <div class="confirmation-body">
+      <h2 id="delete-heading">Delete this patient?</h2>
+      <p id="delete-message"></p>
+      <p id="delete-error" class="notice error" role="alert" hidden></p>
+    </div>
+    <form method="dialog" class="dialog-actions" id="delete-confirmation">
+      <button value="cancel" autofocus>Cancel</button><button class="danger" value="delete">Delete patient</button>
+    </form>
+  </dialog>
   <template id="row-template">
     <tr><td class="patient-cell"><button type="button" class="patient-name" data-open></button><small data-field="id"></small></td>
       <td data-field="sex"></td><td data-field="age"></td><td data-field="bmi"></td><td><span class="badge" data-field="category"></span></td></tr>
