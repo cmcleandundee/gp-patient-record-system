@@ -29,13 +29,16 @@ function makeElement(tag, text = '', className = '') {
 
 function showView(view) {
   currentView = view;
-  document.getElementById('register-view').hidden = view !== 'register';
+  document.getElementById('register-view').hidden = view !== 'register' && view !== 'stats';
   document.getElementById('form-view').hidden = view !== 'form';
-  window.scrollTo(0, 0);
-  document.getElementById('form-heading').hidden = view !== 'form';
-  document.getElementById('register-heading').hidden = view !== 'register';
+  for (const button of document.querySelectorAll('.navigation button')) {
+    const linkedView = button.dataset.view === 'add' ? 'form' : button.dataset.view;
+    if (linkedView === view) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
   const heading = document.getElementById(view + '-heading');
   if (heading) heading.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
 }
 
 function rawFormValues() {
