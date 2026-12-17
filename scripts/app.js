@@ -230,8 +230,12 @@ function openDetails(id) {
     ['BMI category', bmiCategory(bmi)], ['Mobile', patient.mobile],
     ['Email', patient.email, 'full'], ['Health information', patient.healthInfo || 'No health information recorded.', 'full notes']
   ];
-  document.getElementById('detail-body').innerHTML = '<dl>' + fields.map(function (field) {
-    return '<div class="' + (field[2] || '') + '"><dt>' + field[0] + '</dt><dd>' + field[1] + '</dd></div>';
-  }).join('') + '</dl>';
+  const list = makeElement('dl');
+  for (const [label, value, className] of fields) {
+    const item = makeElement('div', '', className);
+    item.append(makeElement('dt', label), makeElement('dd', value));
+    list.appendChild(item);
+  }
+  document.getElementById('detail-body').replaceChildren(list);
   details.showModal();
 }
