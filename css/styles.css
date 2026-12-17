@@ -118,3 +118,26 @@ legend { width: 100%; padding: 0 0 8px; margin-bottom: 11px; border-bottom: 1px 
 .calculation dl div { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid #e0e7ec; padding: 8px 0; }
 .calculation dd { font-weight: 700; }
 .form-actions { display: flex; justify-content: flex-end; gap: 9px; grid-column: 1 / -1; }
+dialog {
+  position: fixed; padding: 0; border: 1px solid var(--line); border-radius: 12px; color: var(--ink);
+  width: min(600px, calc(100% - 32px)); max-height: 90dvh; overflow-y: auto; box-shadow: 0 20px 70px #102a4266;
+}
+dialog::backdrop { background: #10283ba6; }
+.dialog-header { padding: 16px 20px; display: flex; justify-content: space-between; gap: 12px; align-items: center; border-bottom: 1px solid var(--line); }
+.dialog-header h2 { font-size: 23px; overflow-wrap: anywhere; }
+.dialog-header p { font-size: 13px; }
+#close-patient { width: 44px; padding: 0; flex: none; font-size: 22px; }
+.detail-body { padding: 16px 20px 20px; }
+.detail-body h3 { margin: 0 0 8px; }
+.detail-body dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px 16px; }
+.detail-body dt { font-size: 13px; }
+.detail-body dd { font-weight: 620; overflow-wrap: anywhere; }
+.detail-body .full { grid-column: 1 / -1; }
+.detail-body .notes dd { font-weight: 450; white-space: pre-wrap; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 9px; padding: 14px 20px; border-top: 1px solid var(--line); }
+.confirmation-body { padding: 22px 20px; }
+.confirmation-body p { margin-top: 8px; }
+.confirmation-body .notice { margin-bottom: 0; }
+button.danger-outline { color: var(--danger); border-color: #e0aab1; }
+button.danger { color: white; background: var(--danger); border-color: var(--danger); }
+button.danger:hover { background: #7c1e2a; }
