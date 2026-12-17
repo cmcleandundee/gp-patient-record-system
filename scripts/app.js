@@ -60,6 +60,7 @@ function requestView(view) {
 }
 
 function changeView(view) {
+  showNotice('status', '');
   if (view === 'add') {
     openForm();
   } else {
