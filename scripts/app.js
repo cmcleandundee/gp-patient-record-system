@@ -159,6 +159,8 @@ document.getElementById('edit-patient').addEventListener('click', function () {
   details.close();
   if (patient) openForm(patient);
 });
+document.getElementById('delete-patient').addEventListener('click', openDeleteConfirmation);
+document.getElementById('delete-confirmation').addEventListener('submit', confirmDelete);
 form.addEventListener('input', renderPreview);
 form.addEventListener('submit', savePatient);
 
@@ -256,4 +258,29 @@ function openDetails(id) {
   }
   document.getElementById('detail-body').replaceChildren(list);
   details.showModal();
+}
+
+function openDeleteConfirmation() {
+  const patient = selectedPatient();
+  if (!patient) return;
+  showNotice('delete-error', '');
+  document.getElementById('delete-message').textContent = patientName(patient) + ' (' + patient.id + ') will be removed permanently.';
+  details.close();
+  deleteDialog.returnValue = '';
+  deleteDialog.showModal();
+}
+
+function confirmDelete(event) {
+  if (event.submitter.value !== 'delete') return;
+  event.preventDefault();
+  const remaining = registry.patients.filter(function (patient) { return patient.id !== selectedId; });
+  const error = commitRegistry(remaining, registry.nextNumber);
+  if (error) {
+    showNotice('delete-error', error);
+    return;
+  }
+  deleteDialog.close();
+  renderRegister();
+  showNotice('status', 'Patient deleted.');
+  document.getElementById('results-heading').focus();
 }
