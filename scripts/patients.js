@@ -58,3 +58,79 @@ function findMatchingPatients(patients, filters) {
     return patientName(patient).toLowerCase().includes(filters.query);
   });
 }
+
+function validName(value, max) {
+  return value.length >= 2 && value.length <= max && /^\p{L}+(?:[ ’'\-]\p{L}+)*$/u.test(value);
+}
+
+function validatePatient(patient) {
+  const errors = {};
+  if (!validName(patient.firstName, 20)) errors.firstName = 'Enter 2 to 20 characters. Spaces, hyphens and apostrophes can go between letters.';
+  if (!validName(patient.lastName, 30)) errors.lastName = 'Enter 2 to 30 characters. Spaces, hyphens and apostrophes can go between letters.';
+  if (!isInRange(calculateAge(patient.dob), 0, 120)) errors.dob = 'Enter a real date of birth for someone aged 0 to 120.';
+  if (patient.sex !== 'Female' && patient.sex !== 'Male') errors.sex = 'Select Female or Male.';
+  if (!isInRange(patient.heightCm, 30, 200)) errors.heightCm = 'Enter a height between 30 and 200 cm.';
+  if (!isInRange(patient.weightKg, 1, 200)) errors.weightKg = 'Enter a weight between 1 and 200 kg.';
+  if (!/^07[0-9]{9}$/.test(patient.mobile)) errors.mobile = 'Enter 11 digits starting with 07, without spaces.';
+  if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(patient.email)) errors.email = 'Enter an email address like name@example.test.';
+  return errors;
+}
+
+function nextAvailableNumber(patients) {
+  let greatest = 1000;
+  for (const patient of patients) {
+    greatest = Math.max(greatest, Number(patient.id.slice(2)));
+  }
+  return greatest + 1;
+}
+
+function usableStoredPatient(patient) {
+  const textFields = ['firstName', 'lastName', 'dob', 'mobile', 'email', 'healthInfo'];
+  return patient && /^P-[0-9]+$/.test(patient.id)
+    && Number.isSafeInteger(Number(patient.id.slice(2)))
+    && textFields.every(function (field) { return typeof patient[field] === 'string'; })
+    && Number.isFinite(calculateAge(patient.dob))
+    && (patient.sex === 'Female' || patient.sex === 'Male')
+    && isInRange(patient.heightCm, 30, 200)
+    && isInRange(patient.weightKg, 1, 200);
+}
+
+function loadRegistry() {
+  let savedValue;
+  try {
+    savedValue = localStorage.getItem(storageKey);
+  } catch {
+    return { patients: [], warning: 'Browser storage is unavailable. Enable storage and reload to access your records.' };
+  }
+  if (savedValue === null) {
+    return { patients: samplePatients.slice(), nextNumber: nextAvailableNumber(samplePatients), savedValue };
+  }
+  try {
+    const saved = JSON.parse(savedValue);
+    // The first mockup stored the patient array on its own.
+    const patients = Array.isArray(saved) ? saved : saved.patients;
+    if (!Array.isArray(patients) || !patients.every(usableStoredPatient)) throw new Error('Invalid records');
+    if (new Set(patients.map(function (patient) { return patient.id; })).size !== patients.length) {
+      throw new Error('Duplicate IDs');
+    }
+    const minimumNumber = nextAvailableNumber(patients);
+    const nextNumber = Array.isArray(saved) ? minimumNumber : saved.nextNumber;
+    if (!Number.isSafeInteger(nextNumber) || nextNumber < minimumNumber) throw new Error('Invalid ID counter');
+    return { patients, nextNumber, savedValue };
+  } catch {
+    return { patients: [], warning: 'Saved records could not be read. Your existing browser data is still there. Reload after checking browser storage.' };
+  }
+}
+
+function storeRegistry(patients, nextNumber, loadedValue) {
+  try {
+    if (localStorage.getItem(storageKey) !== loadedValue) {
+      return { error: 'Records changed in another tab. Copy any unsaved entries, then reload before trying again.' };
+    }
+    const savedValue = JSON.stringify({ patients, nextNumber });
+    localStorage.setItem(storageKey, savedValue);
+    return { savedValue };
+  } catch {
+    return { error: 'Could not save to this browser. Check whether storage is enabled or has space, then try again.' };
+  }
+}

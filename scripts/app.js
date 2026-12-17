@@ -1,12 +1,16 @@
 'use strict';
 
-const registry = { patients: samplePatients.slice() };
+const registry = loadRegistry();
+const form = document.getElementById('patient-form');
 const search = document.getElementById('search');
 const sexFilter = document.getElementById('sex-filter');
 const categoryFilter = document.getElementById('category-filter');
 const sort = document.getElementById('sort');
+const fieldNames = ['firstName', 'lastName', 'dob', 'sex', 'heightCm', 'weightKg', 'mobile', 'email', 'healthInfo'];
 
 let currentView = 'register';
+let editingId = '';
+let selectedId = '';
 
 function showNotice(id, message) {
   const notice = document.getElementById(id);
@@ -22,17 +26,70 @@ function makeElement(tag, text = '', className = '') {
 }
 
 function showView(view) {
-  const available = ['register', 'stats', 'form'].filter(function (name) {
-    return document.getElementById(name + '-view');
-  });
-  const shown = available.includes(view) ? view : 'register';
-  currentView = shown;
-  for (const name of available) {
-    document.getElementById(name + '-view').hidden = name !== shown;
-  }
+  currentView = view;
+  document.getElementById('register-view').hidden = view !== 'register';
+  document.getElementById('form-view').hidden = view !== 'form';
   window.scrollTo(0, 0);
-  document.getElementById(shown + '-heading').focus({ preventScroll: true });
+  document.getElementById('form-heading').hidden = view !== 'form';
+  document.getElementById('register-heading').hidden = view !== 'register';
+  const heading = document.getElementById(view + '-heading');
+  if (heading) heading.focus({ preventScroll: true });
 }
+
+function rawFormValues() {
+  return fieldNames.map(function (name) { return form.elements[name].value; });
+}
+
+function requestView(view) {
+  changeView(view);
+}
+
+function changeView(view) {
+  if (view === 'add') {
+    openForm();
+  } else {
+    if (view === 'register') renderRegister();
+    showView(view);
+  }
+}
+
+function updateFieldError(name, message) {
+  const field = form.elements[name];
+  const error = document.getElementById(name + '-error');
+  if (!error) return;
+  if (message) field.setAttribute('aria-invalid', 'true');
+  else field.removeAttribute('aria-invalid');
+  error.textContent = message || '';
+  error.hidden = !message;
+}
+
+function openForm(patient) {
+  editingId = patient ? patient.id : '';
+  form.reset();
+  for (const name of fieldNames) {
+    if (patient) form.elements[name].value = patient[name];
+  }
+  document.getElementById('form-heading').textContent = patient ? 'Edit patient' : 'Add patient';
+  document.getElementById('form-intro').textContent = patient
+    ? patientName(patient) + ' · ' + patient.id : 'Enter fictional patient information.';
+  for (const name of fieldNames) updateFieldError(name, '');
+  const save = document.getElementById('save-patient');
+  save.textContent = patient ? 'Save changes' : 'Save patient';
+  save.disabled = Boolean(registry.warning);
+  renderPreview();
+  showView('form');
+}
+
+function readForm() {
+  const result = {};
+  for (const name of fieldNames) result[name] = form.elements[name].value.trim();
+  result.firstName = result.firstName.normalize('NFC');
+  result.lastName = result.lastName.normalize('NFC');
+  result.heightCm = result.heightCm ? Number(result.heightCm) : NaN;
+  result.weightKg = result.weightKg ? Number(result.weightKg) : NaN;
+  return result;
+}
+
 
 function readFilters() {
   return { query: search.value.trim().toLowerCase(), sex: sexFilter.value, category: categoryFilter.value, sort: sort.value };
@@ -84,8 +141,66 @@ function renderRegister() {
 
 document.addEventListener('click', function (event) {
   const navigation = event.target.closest('[data-view]');
-  if (navigation) showView(navigation.dataset.view === 'add' ? 'form' : navigation.dataset.view);
+  if (navigation) requestView(navigation.dataset.view);
 });
 search.addEventListener('input', renderRegister);
+form.addEventListener('input', renderPreview);
+form.addEventListener('submit', savePatient);
 
 renderRegister();
+
+function renderPreview() {
+  const patient = readForm();
+  const age = calculateAge(patient.dob);
+  const measured = isInRange(patient.heightCm, 30, 200) && isInRange(patient.weightKg, 1, 200);
+  const bmi = measured ? calculateBmi(patient) : NaN;
+  document.getElementById('preview-age').textContent = isInRange(age, 0, 120) ? age + ' years' : '—';
+  document.getElementById('preview-bmi').textContent = measured ? displayBmi(bmi) : '—';
+  document.getElementById('preview-category').textContent = measured ? bmiCategory(bmi) : '—';
+}
+
+function commitRegistry(patients, nextNumber) {
+  if (registry.warning) return registry.warning;
+  const result = storeRegistry(patients, nextNumber, registry.savedValue);
+  // Update the screen's data only after the browser has saved it.
+  registry.patients = patients;
+  registry.nextNumber = nextNumber;
+  registry.savedValue = result.savedValue;
+}
+
+function reportFormError(message) {
+  showNotice('form-message', message);
+  const notice = document.getElementById('form-message');
+  notice.tabIndex = -1;
+  notice.focus();
+}
+
+function savePatient(event) {
+  event.preventDefault();
+  const patient = readForm();
+  const errors = validatePatient(patient);
+  for (const name of fieldNames) updateFieldError(name, errors[name]);
+  const invalidFields = Object.keys(errors);
+  if (invalidFields.length) {
+    const noun = invalidFields.length === 1 ? ' field.' : ' fields.';
+    showNotice('form-message', 'Check ' + invalidFields.length + ' highlighted' + noun);
+    form.elements[invalidFields[0]].focus();
+    return;
+  }
+
+  const updated = registry.patients.slice();
+  patient.id = 'P-' + registry.nextNumber;
+  updated.push(patient);
+  const error = commitRegistry(updated, registry.nextNumber + 1);
+  if (error) {
+    reportFormError(error);
+    return;
+  }
+  editingId = '';
+  renderRegister();
+  showNotice('status', 'Patient added.');
+  showView('register');
+}
+
+showNotice('storage-warning', registry.warning || '');
+for (const button of document.querySelectorAll('[data-view="add"]')) button.disabled = Boolean(registry.warning);

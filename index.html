@@ -26,7 +26,7 @@
 
       <section id="register-view" aria-labelledby="register-heading">
         <header class="page-heading">
-          <div><h1 id="register-heading" tabindex="-1">Patient register</h1><p>Find, review and manage patient records.</p><p>Find, review and manage patient records.</p></div>
+          <div><h1 id="register-heading" tabindex="-1">Patient register</h1><p>Find, review and manage patient records.</p></div>
           <button class="primary" type="button" data-view="add"><span aria-hidden="true">+</span> Add patient</button>
         </header>
         <div class="metrics" id="register-metrics" aria-label="Register summary"></div>
@@ -69,6 +69,93 @@
             <h3 id="empty-title"></h3><p id="empty-message"></p><button id="empty-action" type="button"></button>
           </div>
         </section>
+      </section>
+
+      <section id="form-view" aria-labelledby="form-heading" hidden>
+        <header class="page-heading">
+          <div><button class="back" type="button" data-view="register">← Patient register</button>
+            <h1 id="form-heading" tabindex="-1">Add patient</h1><p id="form-intro"></p></div>
+        </header>
+        <form id="patient-form" class="form-layout" novalidate autocomplete="off">
+          <div class="panel form-panel">
+            <p class="form-note">Fields are required unless marked optional.</p>
+            <div id="form-message" class="notice error" role="alert" hidden></div>
+            <fieldset>
+              <legend>Personal details</legend>
+              <div class="field-grid">
+                <div class="form-field">
+                  <label for="firstName">First name</label>
+                  <input id="firstName" name="firstName" required aria-describedby="firstName-error">
+                  <span class="field-error" id="firstName-error" hidden></span>
+                </div>
+                <div class="form-field">
+                  <label for="lastName">Last name</label>
+                  <input id="lastName" name="lastName" required aria-describedby="lastName-error">
+                  <span class="field-error" id="lastName-error" hidden></span>
+                </div>
+                <div class="form-field">
+                  <label for="dob">Date of birth</label>
+                  <input id="dob" name="dob" type="date" required aria-describedby="dob-help dob-error">
+                  <span class="hint" id="dob-help">Age must be 0 to 120 years.</span>
+                  <span class="field-error" id="dob-error" hidden></span>
+                </div>
+                <div class="form-field">
+                  <label for="sex">Sex</label>
+                  <select id="sex" name="sex" required aria-describedby="sex-error"><option value="">Select sex</option><option>Female</option><option>Male</option></select>
+                  <span class="field-error" id="sex-error" hidden></span>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Measurements</legend>
+              <div class="field-grid">
+                <div class="form-field">
+                  <label for="heightCm">Height (cm)</label>
+                  <input id="heightCm" name="heightCm" type="number" inputmode="decimal" step="any" min="30" max="200" required aria-describedby="heightCm-help heightCm-error">
+                  <span class="hint" id="heightCm-help">30 to 200 cm</span>
+                  <span class="field-error" id="heightCm-error" hidden></span>
+                </div>
+                <div class="form-field">
+                  <label for="weightKg">Weight (kg)</label>
+                  <input id="weightKg" name="weightKg" type="number" inputmode="decimal" step="any" min="1" max="200" required aria-describedby="weightKg-help weightKg-error">
+                  <span class="hint" id="weightKg-help">1 to 200 kg</span>
+                  <span class="field-error" id="weightKg-error" hidden></span>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+          <aside class="panel calculation" aria-labelledby="calculation-heading">
+            <h2 id="calculation-heading">Live calculation</h2>
+            <p>Updates as you enter a date of birth and measurements.</p>
+            <dl><div><dt>Age</dt><dd id="preview-age">—</dd></div><div><dt>BMI</dt><dd id="preview-bmi">—</dd></div><div><dt>Category</dt><dd id="preview-category">—</dd></div></dl>
+          </aside>
+          <div class="panel form-panel form-contact">
+            <fieldset>
+              <legend>Contact and notes</legend>
+              <div class="field-grid">
+                <div class="form-field">
+                  <label for="mobile">Mobile number</label>
+                  <input id="mobile" name="mobile" type="tel" inputmode="numeric" required aria-describedby="mobile-help mobile-error">
+                  <span class="hint" id="mobile-help">11 digits, starting with 07.</span>
+                  <span class="field-error" id="mobile-error" hidden></span>
+                </div>
+                <div class="form-field">
+                  <label for="email">Email address</label>
+                  <input id="email" name="email" type="email" placeholder="patient@example.test" required aria-describedby="email-error">
+                  <span class="field-error" id="email-error" hidden></span>
+                </div>
+                <div class="form-field span-all">
+                  <label for="healthInfo">Health information <span class="optional">(optional)</span></label>
+                  <textarea id="healthInfo" name="healthInfo" rows="3"></textarea>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+          <div class="form-actions">
+            <button type="button" data-view="register">Cancel</button>
+            <button type="submit" class="primary" id="save-patient">Save patient</button>
+          </div>
+        </form>
       </section>
     </main>
   </div>
