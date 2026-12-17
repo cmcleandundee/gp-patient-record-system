@@ -154,6 +154,11 @@ document.addEventListener('click', function (event) {
   if (patientButton) openDetails(patientButton.dataset.open);
 });
 document.getElementById('close-patient').addEventListener('click', function () { details.close(); });
+document.getElementById('edit-patient').addEventListener('click', function () {
+  const patient = selectedPatient();
+  details.close();
+  if (patient) openForm(patient);
+});
 form.addEventListener('input', renderPreview);
 form.addEventListener('submit', savePatient);
 
@@ -199,8 +204,13 @@ function savePatient(event) {
   }
 
   const updated = registry.patients.slice();
-  patient.id = 'P-' + registry.nextNumber;
-  updated.push(patient);
+  if (editingId) {
+    patient.id = editingId;
+    updated.push(patient);
+  } else {
+    patient.id = 'P-' + registry.nextNumber;
+    updated.push(patient);
+  }
   const error = commitRegistry(updated, registry.nextNumber + 1);
   if (error) {
     reportFormError(error);
