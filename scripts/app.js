@@ -2,6 +2,8 @@
 
 const registry = loadRegistry();
 const form = document.getElementById('patient-form');
+const details = document.getElementById('patient-dialog');
+const deleteDialog = document.getElementById('delete-dialog');
 const search = document.getElementById('search');
 const sexFilter = document.getElementById('sex-filter');
 const categoryFilter = document.getElementById('category-filter');
@@ -144,6 +146,11 @@ document.addEventListener('click', function (event) {
   if (navigation) requestView(navigation.dataset.view);
 });
 search.addEventListener('input', renderRegister);
+document.addEventListener('click', function (event) {
+  const patientButton = event.target.closest('[data-open]');
+  if (patientButton) openDetails(patientButton.dataset.open);
+});
+document.getElementById('close-patient').addEventListener('click', function () { details.close(); });
 form.addEventListener('input', renderPreview);
 form.addEventListener('submit', savePatient);
 
@@ -204,3 +211,27 @@ function savePatient(event) {
 
 showNotice('storage-warning', registry.warning || '');
 for (const button of document.querySelectorAll('[data-view="add"]')) button.disabled = Boolean(registry.warning);
+
+function selectedPatient() {
+  return registry.patients.find(function (patient) { return patient.id === selectedId; });
+}
+
+function openDetails(id) {
+  selectedId = id;
+  const patient = selectedPatient();
+  if (!patient) return;
+  const bmi = calculateBmi(patient);
+  document.getElementById('detail-heading').textContent = patientName(patient);
+  document.getElementById('detail-id').textContent = patient.id;
+  const fields = [
+    ['Sex', patient.sex], ['Date of birth', patient.dob.split('-').reverse().join('/')],
+    ['Age', calculateAge(patient.dob) + ' years'], ['Height', patient.heightCm + ' cm'],
+    ['Weight', patient.weightKg + ' kg'], ['BMI', displayBmi(bmi)],
+    ['BMI category', bmiCategory(bmi)], ['Mobile', patient.mobile],
+    ['Email', patient.email, 'full'], ['Health information', patient.healthInfo || 'No health information recorded.', 'full notes']
+  ];
+  document.getElementById('detail-body').innerHTML = '<dl>' + fields.map(function (field) {
+    return '<div class="' + (field[2] || '') + '"><dt>' + field[0] + '</dt><dd>' + field[1] + '</dd></div>';
+  }).join('') + '</dl>';
+  details.showModal();
+}
