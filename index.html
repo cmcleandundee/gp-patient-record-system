@@ -159,6 +159,17 @@
       </section>
     </main>
   </div>
+  <dialog id="patient-dialog" aria-labelledby="detail-heading">
+    <header class="dialog-header">
+      <div><p id="detail-id"></p><h2 id="detail-heading"></h2></div>
+      <button type="button" id="close-patient" aria-label="Close patient details" autofocus>×</button>
+    </header>
+    <div id="detail-body" class="detail-body"></div>
+    <footer class="dialog-actions">
+      <button type="button" class="danger-outline" id="delete-patient">Delete patient</button>
+      <button type="button" class="primary" id="edit-patient">Edit patient</button>
+    </footer>
+  </dialog>
   <template id="row-template">
     <tr><td class="patient-cell"><button type="button" class="patient-name" data-open></button><small data-field="id"></small></td>
       <td data-field="sex"></td><td data-field="age"></td><td data-field="bmi"></td><td><span class="badge" data-field="category"></span></td></tr>
