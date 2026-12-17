@@ -13,6 +13,7 @@ const fieldNames = ['firstName', 'lastName', 'dob', 'sex', 'heightCm', 'weightKg
 let currentView = 'register';
 let editingId = '';
 let selectedId = '';
+let deleteFinished = false;
 
 function showNotice(id, message) {
   const notice = document.getElementById(id);
@@ -161,6 +162,9 @@ document.getElementById('edit-patient').addEventListener('click', function () {
 });
 document.getElementById('delete-patient').addEventListener('click', openDeleteConfirmation);
 document.getElementById('delete-confirmation').addEventListener('submit', confirmDelete);
+deleteDialog.addEventListener('close', function () {
+  if (!deleteFinished && selectedPatient()) details.showModal();
+});
 form.addEventListener('input', renderPreview);
 form.addEventListener('submit', savePatient);
 
@@ -263,6 +267,7 @@ function openDetails(id) {
 function openDeleteConfirmation() {
   const patient = selectedPatient();
   if (!patient) return;
+  deleteFinished = false;
   showNotice('delete-error', '');
   document.getElementById('delete-message').textContent = patientName(patient) + ' (' + patient.id + ') will be removed permanently.';
   details.close();
@@ -279,6 +284,7 @@ function confirmDelete(event) {
     showNotice('delete-error', error);
     return;
   }
+  deleteFinished = true;
   deleteDialog.close();
   renderRegister();
   showNotice('status', 'Patient deleted.');
