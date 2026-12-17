@@ -205,8 +205,13 @@ function savePatient(event) {
 
   const updated = registry.patients.slice();
   if (editingId) {
+    const index = updated.findIndex(function (item) { return item.id === editingId; });
+    if (index === -1) {
+      reportFormError('This patient record is no longer available.');
+      return;
+    }
     patient.id = editingId;
-    updated.push(patient);
+    updated[index] = patient;
   } else {
     patient.id = 'P-' + registry.nextNumber;
     updated.push(patient);
