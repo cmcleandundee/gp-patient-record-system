@@ -14,6 +14,8 @@ let currentView = 'register';
 let editingId = '';
 let selectedId = '';
 let deleteFinished = false;
+let initialFormValues = '';
+let pendingView = '';
 
 function showNotice(id, message) {
   const notice = document.getElementById(id);
@@ -47,6 +49,13 @@ function rawFormValues() {
 }
 
 function requestView(view) {
+  if (view === currentView || (view === 'add' && currentView === 'form' && !editingId)) return;
+  if (currentView === 'form' && initialFormValues !== JSON.stringify(rawFormValues())) {
+    pendingView = view;
+    document.getElementById('discard-dialog').returnValue = '';
+    document.getElementById('discard-dialog').showModal();
+    return;
+  }
   changeView(view);
 }
 
@@ -79,6 +88,7 @@ function openForm(patient) {
   document.getElementById('form-intro').textContent = patient
     ? patientName(patient) + ' · ' + patient.id : 'Enter fictional patient information.';
   for (const name of fieldNames) updateFieldError(name, '');
+  initialFormValues = JSON.stringify(rawFormValues());
   const save = document.getElementById('save-patient');
   save.textContent = patient ? 'Save changes' : 'Save patient';
   save.disabled = Boolean(registry.warning);
@@ -167,6 +177,11 @@ deleteDialog.addEventListener('close', function () {
 });
 form.addEventListener('input', renderPreview);
 form.addEventListener('submit', savePatient);
+document.getElementById('discard-dialog').addEventListener('close', function () {
+  const discardDialog = document.getElementById('discard-dialog');
+  if (discardDialog.returnValue === 'discard') changeView(pendingView);
+  pendingView = '';
+});
 
 renderRegister();
 

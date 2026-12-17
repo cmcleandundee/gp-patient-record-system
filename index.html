@@ -180,6 +180,13 @@
       <button value="cancel" autofocus>Cancel</button><button class="danger" value="delete">Delete patient</button>
     </form>
   </dialog>
+  <dialog id="discard-dialog" aria-labelledby="discard-heading" aria-describedby="discard-message">
+    <div class="confirmation-body"><h2 id="discard-heading">Discard unsaved changes?</h2>
+      <p id="discard-message">Your changes to this form will be lost.</p></div>
+    <form method="dialog" class="dialog-actions">
+      <button value="keep" autofocus>Keep editing</button><button class="danger" value="discard">Discard changes</button>
+    </form>
+  </dialog>
   <template id="row-template">
     <tr><td class="patient-cell"><button type="button" class="patient-name" data-open></button><small data-field="id"></small></td>
       <td data-field="sex"></td><td data-field="age"></td><td data-field="bmi"></td><td><span class="badge" data-field="category"></span></td></tr>
