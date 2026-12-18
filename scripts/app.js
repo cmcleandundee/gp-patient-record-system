@@ -169,9 +169,9 @@ function renderRegister() {
     const emptyAction = document.getElementById('empty-action');
     emptyAction.hidden = Boolean(registry.warning);
     if (total) {
-      document.getElementById('empty-title').textContent = 'No patients yet';
-      document.getElementById('empty-message').textContent = 'Add a fictional patient to start the register.';
-      emptyAction.textContent = 'Add patient';
+      document.getElementById('empty-title').textContent = 'No matching patients';
+      document.getElementById('empty-message').textContent = 'Try another search or clear the filters.';
+      emptyAction.textContent = 'Clear filters and sort';
     } else {
       document.getElementById('empty-title').textContent = 'No patients yet';
       document.getElementById('empty-message').textContent = 'Add a fictional patient to start the register.';
