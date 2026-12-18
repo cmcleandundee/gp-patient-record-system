@@ -179,7 +179,11 @@ document.addEventListener('click', function (event) {
 });
 search.addEventListener('input', renderRegister);
 for (const control of [sexFilter, categoryFilter, sort]) control.addEventListener('change', renderRegister);
-document.getElementById('clear-filters').addEventListener('click', resetFilters);
+document.getElementById('clear-filters').addEventListener('click', function () {
+  resetFilters();
+  renderRegister();
+  search.focus();
+});
 document.addEventListener('click', function (event) {
   const patientButton = event.target.closest('[data-open]');
   if (patientButton) openDetails(patientButton.dataset.open);
