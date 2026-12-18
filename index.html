@@ -157,6 +157,18 @@
           </div>
         </form>
       </section>
+
+      <section id="stats-view" aria-labelledby="stats-heading" hidden>
+        <header class="page-heading">
+          <div><h1 id="stats-heading" tabindex="-1">Patient statistics</h1><p>Calculated across all records. Select a group to view its patients.</p></div>
+          <button type="button" data-view="register">View register</button>
+        </header>
+        <div class="metrics" id="stats-metrics" aria-label="Statistic summaries"></div>
+        <section class="panel distribution" aria-labelledby="distribution-heading">
+          <header><h2 id="distribution-heading">BMI by category</h2><p id="distribution-note">Number of patients in each category.</p></header>
+          <div id="category-groups" class="category-groups"></div>
+        </section>
+      </section>
     </main>
   </div>
   <dialog id="patient-dialog" aria-labelledby="detail-heading">
