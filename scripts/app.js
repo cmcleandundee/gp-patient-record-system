@@ -346,3 +346,84 @@ function confirmDelete(event) {
   showNotice('status', 'Patient deleted.');
   document.getElementById('results-heading').focus();
 }
+
+function showGroup(sex = '', category = '', age = 0, sortOrder = 'name') {
+  resetFilters();
+  sexFilter.value = sex;
+  categoryFilter.value = category;
+  minimumAge = age;
+  sort.value = sortOrder;
+  showNotice('status', '');
+  renderRegister();
+  showView('register');
+  const heading = document.getElementById('results-heading');
+  heading.focus({ preventScroll: true });
+  heading.scrollIntoView({ block: 'start' });
+  showGroupLog();
+}
+
+function metric(label, value, action, openGroup) {
+  const button = makeElement('button', '', 'metric');
+  button.type = 'button';
+  const caption = makeElement('span', label);
+  const arrow = makeElement('span', '', 'arrow');
+  arrow.setAttribute('aria-hidden', 'true');
+  caption.appendChild(arrow);
+  button.append(caption, makeElement('strong', String(value)), makeElement('span', action, 'metric-link'));
+  button.addEventListener('click', openGroup);
+  return button;
+}
+
+function renderDashboard() {
+  const stats = getStatistics(registry.patients);
+  const total = registry.patients.length;
+  const registerMetrics = document.getElementById('register-metrics');
+  const statsMetrics = document.getElementById('stats-metrics');
+  const distribution = document.getElementById('category-groups');
+  const groups = document.getElementById('distribution-note');
+
+  if (registry.warning) {
+    registerMetrics.replaceChildren();
+    statsMetrics.replaceChildren();
+    distribution.replaceChildren();
+    groups.textContent = 'Statistics are unavailable until stored records can be read.';
+    return;
+  }
+
+  registerMetrics.replaceChildren(
+    metric('Total patients', total, 'View full register', function () { showGroup(); }),
+    metric('Female patients', stats.female, 'View female patients', function () { showGroup('Female'); }),
+    metric('Male patients', stats.male, 'View male patients', function () { showGroup('Male'); }),
+    metric('Female patients 50+', stats.female50, 'View age group', function () { showGroup('Female', '', 50); })
+  );
+  statsMetrics.replaceChildren(
+    metric('Total patients', total, 'View full register', function () { showGroup(); }),
+    metric('Average BMI · Female', stats.averageFemale, 'View BMI results', function () { showGroup('Female', '', 0, 'bmi-desc'); }),
+    metric('Average BMI · Male', stats.averageMale, 'View BMI results', function () { showGroup('Male', '', 0, 'bmi-desc'); }),
+    metric('Female patients 50+', stats.female50, 'View age group', function () { showGroup('Female', '', 50); })
+  );
+
+  groups.textContent = total ? 'Select a category to view its patients.' : 'Add patient records to populate these groups.';
+  distribution.replaceChildren();
+  for (const category of categories) {
+    const count = stats.counts[category];
+    const button = makeElement('button', '', 'category-group');
+    button.type = 'button';
+    const track = makeElement('div', '', 'track');
+    const bar = makeElement('span', '', 'bar');
+    track.setAttribute('aria-hidden', 'true');
+    bar.style.width = (total ? count * 100 / total : 0) + '%';
+    track.appendChild(bar);
+    const countText = makeElement('span', count + (count === 1 ? ' patient' : ' patients'), 'category-count');
+    const arrow = makeElement('span', '', 'arrow');
+    arrow.setAttribute('aria-hidden', 'true');
+    countText.appendChild(arrow);
+    button.append(makeElement('span', category), countText, track);
+    button.addEventListener('click', function () { showGroup('', category); });
+    distribution.appendChild(button);
+  }
+}
+
+function showGroupLog() {
+  console.log('group', minimumAge);
+}
