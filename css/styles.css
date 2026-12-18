@@ -101,6 +101,15 @@ button.patient-name { display: block; padding: 0; text-align: left; overflow-wra
 .notice { padding: 10px 13px; margin-bottom: 14px; border: 1px solid; border-radius: 7px; overflow-wrap: anywhere; }
 .notice.error { color: #862535; background: #fff0f1; border-color: #e9aeb8; }
 .notice.success { color: #1b5c3e; background: #ebf7ee; border-color: #b4d7c1; }
+.distribution { padding: 20px; max-width: 960px; }
+.distribution header p { margin: 4px 0 17px; }
+.category-groups { display: grid; gap: 10px; }
+.category-group { display: grid; grid-template-columns: 1fr auto; gap: 9px; padding: 12px 14px; text-align: left; }
+.category-group span:last-of-type { text-align: right; }
+.category-group .arrow { margin-left: 8px; vertical-align: .1em; }
+.track { grid-column: 1 / -1; height: 7px; border-radius: 10px; background: #e7eef4; overflow: hidden; }
+.bar { display: block; height: 100%; background: #23739f; }
+.category-group .category-count { color: var(--blue); font-variant-numeric: tabular-nums; }
 .form-layout { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(190px, 1fr); align-items: start; gap: 16px; max-width: 1050px; }
 .form-panel, .calculation { padding: 20px; }
 .form-contact { grid-column: 1; }
