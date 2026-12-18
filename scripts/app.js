@@ -291,6 +291,8 @@ function savePatient(event) {
   showView('register');
 }
 
+renderDashboard();
+renderRegister();
 showNotice('storage-warning', registry.warning || '');
 for (const button of document.querySelectorAll('[data-view="add"]')) button.disabled = Boolean(registry.warning);
 
