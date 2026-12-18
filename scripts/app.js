@@ -168,7 +168,10 @@ function renderRegister() {
   if (!shown.length) {
     const emptyAction = document.getElementById('empty-action');
     emptyAction.hidden = Boolean(registry.warning);
-    if (total) {
+    if (registry.warning) {
+      document.getElementById('empty-title').textContent = 'Records unavailable';
+      document.getElementById('empty-message').textContent = 'Check the storage message above.';
+    } else if (total) {
       document.getElementById('empty-title').textContent = 'No matching patients';
       document.getElementById('empty-message').textContent = 'Try another search or clear the filters.';
       emptyAction.textContent = 'Clear filters and sort';
@@ -191,6 +194,11 @@ document.getElementById('clear-filters').addEventListener('click', function () {
   resetFilters();
   renderRegister();
   search.focus();
+});
+document.getElementById('empty-action').addEventListener('click', function () {
+  if (registry.patients.length) resetFilters();
+  else requestView('add');
+  renderRegister();
 });
 document.addEventListener('click', function (event) {
   const patientButton = event.target.closest('[data-open]');
