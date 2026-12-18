@@ -32,15 +32,15 @@ function makeElement(tag, text = '', className = '') {
 
 function showView(view) {
   currentView = view;
-  document.getElementById('register-view').hidden = view !== 'register' && view !== 'stats';
+  document.getElementById('register-view').hidden = view !== 'register';
+  document.getElementById('stats-view').hidden = view !== 'stats';
   document.getElementById('form-view').hidden = view !== 'form';
   for (const button of document.querySelectorAll('.navigation button')) {
     const linkedView = button.dataset.view === 'add' ? 'form' : button.dataset.view;
     if (linkedView === view) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   }
-  const heading = document.getElementById(view + '-heading');
-  if (heading) heading.focus({ preventScroll: true });
+  document.getElementById(view + '-heading').focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }
 
@@ -139,6 +139,12 @@ function recordEntry(templateId, patient) {
   return row;
 }
 
+function clearFilters() {
+  resetFilters();
+  renderRegister();
+  search.focus();
+}
+
 function renderRegister() {
   const filters = readFilters();
   const shown = findMatchingPatients(registry.patients, filters);
@@ -190,15 +196,10 @@ document.addEventListener('click', function (event) {
 });
 search.addEventListener('input', renderRegister);
 for (const control of [sexFilter, categoryFilter, sort]) control.addEventListener('change', renderRegister);
-document.getElementById('clear-filters').addEventListener('click', function () {
-  resetFilters();
-  renderRegister();
-  search.focus();
-});
+document.getElementById('clear-filters').addEventListener('click', clearFilters);
 document.getElementById('empty-action').addEventListener('click', function () {
-  if (registry.patients.length) resetFilters();
+  if (registry.patients.length) clearFilters();
   else requestView('add');
-  renderRegister();
 });
 document.addEventListener('click', function (event) {
   const patientButton = event.target.closest('[data-open]');
