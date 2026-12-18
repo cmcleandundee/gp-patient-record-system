@@ -266,6 +266,7 @@ function savePatient(event) {
     return;
   }
 
+  let nextNumber = registry.nextNumber;
   const updated = registry.patients.slice();
   if (editingId) {
     const index = updated.findIndex(function (item) { return item.id === editingId; });
@@ -276,18 +277,22 @@ function savePatient(event) {
     patient.id = editingId;
     updated[index] = patient;
   } else {
-    patient.id = 'P-' + registry.nextNumber;
+    patient.id = 'P-' + nextNumber;
     updated.push(patient);
+    nextNumber++;
   }
-  const error = commitRegistry(updated, registry.nextNumber + 1);
+
+  const error = commitRegistry(updated, nextNumber);
   if (error) {
     reportFormError(error);
     return;
   }
+  const message = editingId ? 'Patient updated.' : 'Patient added.';
   editingId = '';
-  renderRegister();
-  showNotice('status', 'Patient added.');
   renderDashboard();
+  const visiblePatients = renderRegister();
+  const shown = visiblePatients.some(function (item) { return item.id === patient.id; });
+  showNotice('status', shown ? message : message + ' Clear the filters to see this record.');
   showView('register');
 }
 
