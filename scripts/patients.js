@@ -153,3 +153,26 @@ function storeRegistry(patients, nextNumber, loadedValue) {
     return { error: 'Could not save to this browser. Check whether storage is enabled or has space, then try again.' };
   }
 }
+
+function getStatistics(patients) {
+  const stats = {
+    female: 0, male: 0, female50: 0, femaleBmiTotal: 0, maleBmiTotal: 0,
+    counts: { Underweight: 0, Normal: 0, Overweight: 0, Obese: 0 }
+  };
+  const today = new Date();
+  for (const patient of patients) {
+    const bmi = calculateBmi(patient);
+    stats.counts[bmiCategory(bmi)]++;
+    if (patient.sex === 'Female') {
+      stats.female++;
+      stats.femaleBmiTotal += bmi;
+      if (calculateAge(patient.dob, today) >= 50) stats.female50++;
+    } else {
+      stats.male++;
+      stats.maleBmiTotal += bmi;
+    }
+  }
+  stats.averageFemale = stats.female ? (stats.femaleBmiTotal / stats.female).toFixed(2) : '—';
+  stats.averageMale = stats.male ? (stats.maleBmiTotal / stats.male).toFixed(2) : '—';
+  return stats;
+}
