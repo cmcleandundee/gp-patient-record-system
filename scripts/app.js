@@ -166,9 +166,17 @@ function renderRegister() {
     cards.appendChild(recordEntry('card-template', patient));
   }
   if (!shown.length) {
-    document.getElementById('empty-title').textContent = 'No patients yet';
-    document.getElementById('empty-message').textContent = 'Add a fictional patient to start the register.';
-    document.getElementById('empty-action').textContent = 'Add patient';
+    const emptyAction = document.getElementById('empty-action');
+    emptyAction.hidden = Boolean(registry.warning);
+    if (total) {
+      document.getElementById('empty-title').textContent = 'No patients yet';
+      document.getElementById('empty-message').textContent = 'Add a fictional patient to start the register.';
+      emptyAction.textContent = 'Add patient';
+    } else {
+      document.getElementById('empty-title').textContent = 'No patients yet';
+      document.getElementById('empty-message').textContent = 'Add a fictional patient to start the register.';
+      emptyAction.textContent = 'Add patient';
+    }
   }
   return shown;
 }
