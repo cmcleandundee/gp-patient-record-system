@@ -69,8 +69,8 @@ function findMatchingPatients(patients, filters) {
     const byBirthDate = first.dob.localeCompare(second.dob);
     const byBmi = calculateBmi(first) - calculateBmi(second);
     if (filters.sort === 'name-desc') return -byName;
-    if (filters.sort === 'age') return byBirthDate || byName;
-    if (filters.sort === 'age-desc') return -byBirthDate || byName;
+    if (filters.sort === 'age') return -byBirthDate || byName;
+    if (filters.sort === 'age-desc') return byBirthDate || byName;
     if (filters.sort === 'bmi') return byBmi || byName;
     if (filters.sort === 'bmi-desc') return -byBmi || byName;
     return byName;
