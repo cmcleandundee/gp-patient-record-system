@@ -54,9 +54,28 @@ function isInRange(number, min, max) {
 }
 
 function findMatchingPatients(patients, filters) {
-  return patients.filter(function (patient) {
-    return patientName(patient).toLowerCase().includes(filters.query);
+  const matches = [];
+  const today = new Date();
+  for (const patient of patients) {
+    const searchText = [patientName(patient), patient.id].join(' ').toLowerCase();
+    if (filters.query && !searchText.includes(filters.query)) continue;
+    if (filters.sex && patient.sex !== filters.sex) continue;
+    if (filters.category && bmiCategory(calculateBmi(patient)) !== filters.category) continue;
+    if (filters.minimumAge && calculateAge(patient.dob, today) < filters.minimumAge) continue;
+    matches.push(patient);
+  }
+  matches.sort(function (first, second) {
+    const byName = patientName(first).localeCompare(patientName(second));
+    const byBirthDate = first.dob.localeCompare(second.dob);
+    const byBmi = calculateBmi(first) - calculateBmi(second);
+    if (filters.sort === 'name-desc') return -byName;
+    if (filters.sort === 'age') return byBirthDate || byName;
+    if (filters.sort === 'age-desc') return -byBirthDate || byName;
+    if (filters.sort === 'bmi') return byBmi || byName;
+    if (filters.sort === 'bmi-desc') return -byBmi || byName;
+    return byName;
   });
+  return matches;
 }
 
 function validName(value, max) {

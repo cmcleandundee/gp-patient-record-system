@@ -108,8 +108,21 @@ function readForm() {
 }
 
 
+let minimumAge = 0;
+
 function readFilters() {
-  return { query: search.value.trim().toLowerCase(), sex: sexFilter.value, category: categoryFilter.value, sort: sort.value };
+  return {
+    query: search.value.trim().toLowerCase(), sex: sexFilter.value, category: categoryFilter.value,
+    sort: sort.value, minimumAge
+  };
+}
+
+function resetFilters() {
+  search.value = '';
+  sexFilter.value = '';
+  categoryFilter.value = '';
+  sort.value = 'name';
+  minimumAge = 0;
 }
 
 function recordEntry(templateId, patient) {
@@ -135,6 +148,10 @@ function renderRegister() {
 
   const activeFilters = [];
   if (filters.query) activeFilters.push('Search: ' + search.value.trim());
+  if (filters.sex) activeFilters.push(filters.sex);
+  if (filters.category) activeFilters.push(filters.category);
+  if (filters.minimumAge) activeFilters.push('Age ' + filters.minimumAge + '+');
+  if (filters.sort !== 'name') activeFilters.push(sort.selectedOptions[0].textContent);
   document.getElementById('filter-actions').hidden = !activeFilters.length;
   document.getElementById('active-filters').textContent = activeFilters.join(' · ');
 
@@ -161,6 +178,8 @@ document.addEventListener('click', function (event) {
   if (navigation) requestView(navigation.dataset.view);
 });
 search.addEventListener('input', renderRegister);
+for (const control of [sexFilter, categoryFilter, sort]) control.addEventListener('change', renderRegister);
+document.getElementById('clear-filters').addEventListener('click', resetFilters);
 document.addEventListener('click', function (event) {
   const patientButton = event.target.closest('[data-open]');
   if (patientButton) openDetails(patientButton.dataset.open);
