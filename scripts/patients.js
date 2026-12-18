@@ -57,7 +57,7 @@ function findMatchingPatients(patients, filters) {
   const matches = [];
   const today = new Date();
   for (const patient of patients) {
-    const searchText = [patientName(patient), patient.id].join(' ').toLowerCase();
+    const searchText = [patientName(patient), patient.id, patient.email, patient.mobile].join(' ').toLowerCase();
     if (filters.query && !searchText.includes(filters.query)) continue;
     if (filters.sex && patient.sex !== filters.sex) continue;
     if (filters.category && bmiCategory(calculateBmi(patient)) !== filters.category) continue;
