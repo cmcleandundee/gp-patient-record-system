@@ -144,7 +144,7 @@ function renderRegister() {
   const shown = findMatchingPatients(registry.patients, filters);
   const total = registry.patients.length;
   const count = document.getElementById('result-count');
-  count.textContent = shown.length + ' of ' + shown.length + (total === 1 ? ' patient' : ' patients');
+  count.textContent = shown.length + ' of ' + total + (total === 1 ? ' patient' : ' patients');
 
   const activeFilters = [];
   if (filters.query) activeFilters.push('Search: ' + search.value.trim());
