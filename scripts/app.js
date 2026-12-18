@@ -372,6 +372,7 @@ function showGroup(sex = '', category = '', age = 0, sortOrder = 'name') {
   showGroupLog();
 }
 
+// Keep the metric markup in one place so every card matches.
 function metric(label, value, action, openGroup) {
   const button = makeElement('button', '', 'metric');
   button.type = 'button';
