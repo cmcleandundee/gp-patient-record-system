@@ -65,6 +65,7 @@ function changeView(view) {
     openForm();
   } else {
     if (view === 'register') renderRegister();
+    if (view === 'stats') renderDashboard();
     showView(view);
   }
 }
@@ -286,6 +287,7 @@ function savePatient(event) {
   editingId = '';
   renderRegister();
   showNotice('status', 'Patient added.');
+  renderDashboard();
   showView('register');
 }
 
@@ -342,6 +344,7 @@ function confirmDelete(event) {
   }
   deleteFinished = true;
   deleteDialog.close();
+  renderDashboard();
   renderRegister();
   showNotice('status', 'Patient deleted.');
   document.getElementById('results-heading').focus();
