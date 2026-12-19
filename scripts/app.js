@@ -1,7 +1,6 @@
 'use strict';
 
-const registry = loadRegistry();
-const form = document.getElementById('patient-form');
+const registry = loadRegistry();const form = document.getElementById('patient-form');
 const details = document.getElementById('patient-dialog');
 const deleteDialog = document.getElementById('delete-dialog');
 const discardDialog = document.getElementById('discard-dialog');
@@ -12,11 +11,12 @@ const sort = document.getElementById('sort');
 const fieldNames = ['firstName', 'lastName', 'dob', 'sex', 'heightCm', 'weightKg', 'mobile', 'email', 'healthInfo'];
 
 let currentView = 'register';
+let minimumAge = 0;
 let editingId = '';
 let selectedId = '';
-let deleteFinished = false;
 let initialFormValues = '';
 let pendingView = '';
+let deleteFinished = false;
 
 function showNotice(id, message) {
   const notice = document.getElementById(id);
@@ -86,12 +86,13 @@ function openForm(patient) {
   form.reset();
   for (const name of fieldNames) {
     if (patient) form.elements[name].value = patient[name];
+    updateFieldError(name, '');
   }
+  initialFormValues = JSON.stringify(rawFormValues());
+  showNotice('form-message', '');
   document.getElementById('form-heading').textContent = patient ? 'Edit patient' : 'Add patient';
   document.getElementById('form-intro').textContent = patient
     ? patientName(patient) + ' · ' + patient.id : 'Enter fictional patient information.';
-  for (const name of fieldNames) updateFieldError(name, '');
-  initialFormValues = JSON.stringify(rawFormValues());
   const save = document.getElementById('save-patient');
   save.textContent = patient ? 'Save changes' : 'Save patient';
   save.disabled = Boolean(registry.warning);
@@ -109,131 +110,6 @@ function readForm() {
   return result;
 }
 
-
-let minimumAge = 0;
-
-function readFilters() {
-  return {
-    query: search.value.trim().toLowerCase(), sex: sexFilter.value, category: categoryFilter.value,
-    sort: sort.value, minimumAge
-  };
-}
-
-function resetFilters() {
-  search.value = '';
-  sexFilter.value = '';
-  categoryFilter.value = '';
-  sort.value = 'name';
-  minimumAge = 0;
-}
-
-function recordEntry(templateId, patient) {
-  const row = document.getElementById(templateId).content.cloneNode(true);
-  const bmi = calculateBmi(patient);
-  const category = bmiCategory(bmi);
-  const fields = { id: patient.id, sex: patient.sex, age: calculateAge(patient.dob), bmi: displayBmi(bmi), category };
-  for (const name of Object.keys(fields)) row.querySelector('[data-field="' + name + '"]').textContent = fields[name];
-  row.querySelector('.badge').dataset.category = category;
-  row.querySelector('.patient-name').textContent = patientName(patient);
-  const button = row.querySelector('[data-open]');
-  button.dataset.open = patient.id;
-  button.setAttribute('aria-label', 'View ' + patientName(patient) + ', ' + patient.id);
-  return row;
-}
-
-function clearFilters() {
-  resetFilters();
-  renderRegister();
-  search.focus();
-}
-
-function renderRegister() {
-  const filters = readFilters();
-  const shown = findMatchingPatients(registry.patients, filters);
-  const total = registry.patients.length;
-  const count = document.getElementById('result-count');
-  count.textContent = shown.length + ' of ' + total + (total === 1 ? ' patient' : ' patients');
-
-  const activeFilters = [];
-  if (filters.query) activeFilters.push('Search: ' + search.value.trim());
-  if (filters.sex) activeFilters.push(filters.sex);
-  if (filters.category) activeFilters.push(filters.category);
-  if (filters.minimumAge) activeFilters.push('Age ' + filters.minimumAge + '+');
-  if (filters.sort !== 'name') activeFilters.push(sort.selectedOptions[0].textContent);
-  document.getElementById('filter-actions').hidden = !activeFilters.length;
-  document.getElementById('active-filters').textContent = activeFilters.join(' · ');
-
-  const rows = document.getElementById('patient-rows');
-  const cards = document.getElementById('patient-cards');
-  rows.replaceChildren();
-  cards.replaceChildren();
-  document.getElementById('results').hidden = !shown.length;
-  document.getElementById('register-empty').hidden = Boolean(shown.length);
-  for (const patient of shown) {
-    rows.appendChild(recordEntry('row-template', patient));
-    cards.appendChild(recordEntry('card-template', patient));
-  }
-  if (!shown.length) {
-    const emptyAction = document.getElementById('empty-action');
-    emptyAction.hidden = Boolean(registry.warning);
-    if (registry.warning) {
-      document.getElementById('empty-title').textContent = 'Records unavailable';
-      document.getElementById('empty-message').textContent = 'Check the storage message above.';
-    } else if (total) {
-      document.getElementById('empty-title').textContent = 'No matching patients';
-      document.getElementById('empty-message').textContent = 'Try another search or clear the filters.';
-      emptyAction.textContent = 'Clear filters and sort';
-    } else {
-      document.getElementById('empty-title').textContent = 'No patients yet';
-      document.getElementById('empty-message').textContent = 'Add a fictional patient to start the register.';
-      emptyAction.textContent = 'Add patient';
-    }
-  }
-  return shown;
-}
-
-document.addEventListener('click', function (event) {
-  const navigation = event.target.closest('[data-view]');
-  if (navigation) requestView(navigation.dataset.view);
-});
-search.addEventListener('input', renderRegister);
-for (const control of [sexFilter, categoryFilter, sort]) control.addEventListener('change', renderRegister);
-document.getElementById('clear-filters').addEventListener('click', clearFilters);
-document.getElementById('empty-action').addEventListener('click', function () {
-  if (registry.patients.length) clearFilters();
-  else requestView('add');
-});
-document.addEventListener('click', function (event) {
-  const patientButton = event.target.closest('[data-open]');
-  if (patientButton) openDetails(patientButton.dataset.open);
-});
-document.getElementById('close-patient').addEventListener('click', function () { details.close(); });
-document.getElementById('edit-patient').addEventListener('click', function () {
-  const patient = selectedPatient();
-  details.close();
-  if (patient) openForm(patient);
-});
-document.getElementById('delete-patient').addEventListener('click', openDeleteConfirmation);
-document.getElementById('delete-confirmation').addEventListener('submit', confirmDelete);
-deleteDialog.addEventListener('close', function () {
-  if (!deleteFinished && selectedPatient()) details.showModal();
-});
-form.addEventListener('input', function (event) {
-  if (event.target.getAttribute('aria-invalid') === 'true') {
-    const errors = validatePatient(readForm());
-    updateFieldError(event.target.name, errors[event.target.name]);
-    if (!form.querySelector('[aria-invalid="true"]')) showNotice('form-message', '');
-  }
-  renderPreview();
-});
-form.addEventListener('submit', savePatient);
-discardDialog.addEventListener('close', function () {
-  if (discardDialog.returnValue === 'discard') changeView(pendingView);
-  pendingView = '';
-});
-
-renderRegister();
-
 function renderPreview() {
   const patient = readForm();
   const age = calculateAge(patient.dob);
@@ -247,10 +123,12 @@ function renderPreview() {
 function commitRegistry(patients, nextNumber) {
   if (registry.warning) return registry.warning;
   const result = storeRegistry(patients, nextNumber, registry.savedValue);
+  if (result.error) return result.error;
   // Update the screen's data only after the browser has saved it.
   registry.patients = patients;
   registry.nextNumber = nextNumber;
   registry.savedValue = result.savedValue;
+  return '';
 }
 
 function reportFormError(message) {
@@ -303,65 +181,79 @@ function savePatient(event) {
   showView('register');
 }
 
-renderDashboard();
-renderRegister();
-showNotice('storage-warning', registry.warning || '');
-for (const button of document.querySelectorAll('[data-view="add"]')) button.disabled = Boolean(registry.warning);
-
-function selectedPatient() {
-  return registry.patients.find(function (patient) { return patient.id === selectedId; });
+function readFilters() {
+  return {
+    query: search.value.trim().toLowerCase(), sex: sexFilter.value, category: categoryFilter.value,
+    sort: sort.value, minimumAge
+  };
 }
 
-function openDetails(id) {
-  selectedId = id;
-  const patient = selectedPatient();
-  if (!patient) return;
+function resetFilters() {
+  search.value = '';
+  sexFilter.value = '';
+  categoryFilter.value = '';
+  sort.value = 'name';
+  minimumAge = 0;
+}
+
+function recordEntry(templateId, patient) {
+  const row = document.getElementById(templateId).content.cloneNode(true);
   const bmi = calculateBmi(patient);
-  document.getElementById('detail-heading').textContent = patientName(patient);
-  document.getElementById('detail-id').textContent = patient.id;
-  const fields = [
-    ['Sex', patient.sex], ['Date of birth', patient.dob.split('-').reverse().join('/')],
-    ['Age', calculateAge(patient.dob) + ' years'], ['Height', patient.heightCm + ' cm'],
-    ['Weight', patient.weightKg + ' kg'], ['BMI', displayBmi(bmi)],
-    ['BMI category', bmiCategory(bmi)], ['Mobile', patient.mobile],
-    ['Email', patient.email, 'full'], ['Health information', patient.healthInfo || 'No health information recorded.', 'full notes']
-  ];
-  const list = makeElement('dl');
-  for (const [label, value, className] of fields) {
-    const item = makeElement('div', '', className);
-    item.append(makeElement('dt', label), makeElement('dd', value));
-    list.appendChild(item);
-  }
-  document.getElementById('detail-body').replaceChildren(list);
-  details.showModal();
+  const category = bmiCategory(bmi);
+  const fields = { id: patient.id, sex: patient.sex, age: calculateAge(patient.dob), bmi: displayBmi(bmi), category };
+  for (const name of Object.keys(fields)) row.querySelector('[data-field="' + name + '"]').textContent = fields[name];
+  row.querySelector('.badge').dataset.category = category;
+  row.querySelector('.patient-name').textContent = patientName(patient);
+  const button = row.querySelector('[data-open]');
+  button.dataset.open = patient.id;
+  button.setAttribute('aria-label', 'View ' + patientName(patient) + ', ' + patient.id);
+  return row;
 }
 
-function openDeleteConfirmation() {
-  const patient = selectedPatient();
-  if (!patient) return;
-  deleteFinished = false;
-  showNotice('delete-error', '');
-  document.getElementById('delete-message').textContent = patientName(patient) + ' (' + patient.id + ') will be removed permanently.';
-  details.close();
-  deleteDialog.returnValue = '';
-  deleteDialog.showModal();
-}
+function renderRegister() {
+  const filters = readFilters();
+  const shown = findMatchingPatients(registry.patients, filters);
+  const total = registry.patients.length;
+  const count = document.getElementById('result-count');
+  count.textContent = shown.length + ' of ' + total + (total === 1 ? ' patient' : ' patients');
 
-function confirmDelete(event) {
-  if (event.submitter.value !== 'delete') return;
-  event.preventDefault();
-  const remaining = registry.patients.filter(function (patient) { return patient.id !== selectedId; });
-  const error = commitRegistry(remaining, registry.nextNumber);
-  if (error) {
-    showNotice('delete-error', error);
-    return;
+  const activeFilters = [];
+  if (filters.query) activeFilters.push('Search: ' + search.value.trim());
+  if (filters.sex) activeFilters.push(filters.sex);
+  if (filters.category) activeFilters.push(filters.category);
+  if (filters.minimumAge) activeFilters.push('Age ' + filters.minimumAge + '+');
+  if (filters.sort !== 'name') activeFilters.push(sort.selectedOptions[0].textContent);
+  document.getElementById('filter-actions').hidden = !activeFilters.length;
+  document.getElementById('active-filters').textContent = activeFilters.join(' · ');
+
+  const rows = document.getElementById('patient-rows');
+  const cards = document.getElementById('patient-cards');
+  rows.replaceChildren();
+  cards.replaceChildren();
+  document.getElementById('results').hidden = !shown.length;
+  document.getElementById('register-empty').hidden = Boolean(shown.length);
+  if (shown.length) {
+    for (const patient of shown) {
+      rows.appendChild(recordEntry('row-template', patient));
+      cards.appendChild(recordEntry('card-template', patient));
+    }
+  } else {
+    const emptyAction = document.getElementById('empty-action');
+    emptyAction.hidden = Boolean(registry.warning);
+    if (registry.warning) {
+      document.getElementById('empty-title').textContent = 'Records unavailable';
+      document.getElementById('empty-message').textContent = 'Check the storage message above.';
+    } else if (total) {
+      document.getElementById('empty-title').textContent = 'No matching patients';
+      document.getElementById('empty-message').textContent = 'Try another search or clear the filters.';
+      emptyAction.textContent = 'Clear filters and sort';
+    } else {
+      document.getElementById('empty-title').textContent = 'No patients yet';
+      document.getElementById('empty-message').textContent = 'Add a fictional patient to start the register.';
+      emptyAction.textContent = 'Add patient';
+    }
   }
-  deleteFinished = true;
-  deleteDialog.close();
-  renderDashboard();
-  renderRegister();
-  showNotice('status', 'Patient deleted.');
-  document.getElementById('results-heading').focus();
+  return shown;
 }
 
 function showGroup(sex = '', category = '', age = 0, sortOrder = 'name') {
@@ -376,10 +268,8 @@ function showGroup(sex = '', category = '', age = 0, sortOrder = 'name') {
   const heading = document.getElementById('results-heading');
   heading.focus({ preventScroll: true });
   heading.scrollIntoView({ block: 'start' });
-  showGroupLog();
 }
 
-// Keep the metric markup in one place so every card matches.
 function metric(label, value, action, openGroup) {
   const button = makeElement('button', '', 'metric');
   button.type = 'button';
@@ -442,4 +332,110 @@ function renderDashboard() {
   }
 }
 
-// Logged while checking the button wiring in DevTools.
+function selectedPatient() {
+  return registry.patients.find(function (patient) { return patient.id === selectedId; });
+}
+
+function openDetails(id) {
+  selectedId = id;
+  const patient = selectedPatient();
+  if (!patient) return;
+  const bmi = calculateBmi(patient);
+  document.getElementById('detail-heading').textContent = patientName(patient);
+  document.getElementById('detail-id').textContent = patient.id;
+  const fields = [
+    ['Sex', patient.sex], ['Date of birth', patient.dob.split('-').reverse().join('/')],
+    ['Age', calculateAge(patient.dob) + ' years'], ['Height', patient.heightCm + ' cm'],
+    ['Weight', patient.weightKg + ' kg'], ['BMI', displayBmi(bmi)],
+    ['BMI category', bmiCategory(bmi)], ['Mobile', patient.mobile],
+    ['Email', patient.email, 'full'], ['Health information', patient.healthInfo || 'No health information recorded.', 'full notes']
+  ];
+  const list = makeElement('dl');
+  for (const [label, value, className] of fields) {
+    const item = makeElement('div', '', className);
+    item.append(makeElement('dt', label), makeElement('dd', value));
+    list.appendChild(item);
+  }
+  document.getElementById('detail-body').replaceChildren(list);
+  details.showModal();
+}
+
+function openDeleteConfirmation() {
+  const patient = selectedPatient();
+  if (!patient) return;
+  deleteFinished = false;
+  showNotice('delete-error', '');
+  document.getElementById('delete-message').textContent = patientName(patient) + ' (' + patient.id + ') will be removed permanently.';
+  details.close();
+  deleteDialog.returnValue = '';
+  deleteDialog.showModal();
+}
+
+function confirmDelete(event) {
+  if (event.submitter.value !== 'delete') return;
+  event.preventDefault();
+  const remaining = registry.patients.filter(function (patient) { return patient.id !== selectedId; });
+  const error = commitRegistry(remaining, registry.nextNumber);
+  if (error) {
+    showNotice('delete-error', error);
+    return;
+  }
+  deleteFinished = true;
+  deleteDialog.close();
+  renderDashboard();
+  renderRegister();
+  showNotice('status', 'Patient deleted.');
+  document.getElementById('results-heading').focus();
+}
+
+function clearFilters() {
+  resetFilters();
+  renderRegister();
+  search.focus();
+}
+
+document.addEventListener('click', function (event) {
+  const navigation = event.target.closest('[data-view]');
+  if (navigation) requestView(navigation.dataset.view);
+  const patientButton = event.target.closest('[data-open]');
+  if (patientButton) openDetails(patientButton.dataset.open);
+});
+search.addEventListener('input', renderRegister);
+for (const control of [sexFilter, categoryFilter, sort]) control.addEventListener('change', renderRegister);
+document.getElementById('clear-filters').addEventListener('click', clearFilters);
+document.getElementById('empty-action').addEventListener('click', function () {
+  if (registry.patients.length) clearFilters();
+  else requestView('add');
+});
+form.addEventListener('input', function (event) {
+  if (event.target.getAttribute('aria-invalid') === 'true') {
+    const errors = validatePatient(readForm());
+    updateFieldError(event.target.name, errors[event.target.name]);
+    if (!form.querySelector('[aria-invalid="true"]')) showNotice('form-message', '');
+  }
+  renderPreview();
+});
+form.addEventListener('submit', savePatient);
+document.getElementById('close-patient').addEventListener('click', function () { details.close(); });
+document.getElementById('edit-patient').addEventListener('click', function () {
+  const patient = selectedPatient();
+  details.close();
+  if (patient) {
+    showNotice('status', '');
+    openForm(patient);
+  }
+});
+document.getElementById('delete-patient').addEventListener('click', openDeleteConfirmation);
+document.getElementById('delete-confirmation').addEventListener('submit', confirmDelete);
+deleteDialog.addEventListener('close', function () {
+  if (!deleteFinished && selectedPatient()) details.showModal();
+});
+discardDialog.addEventListener('close', function () {
+  if (discardDialog.returnValue === 'discard') changeView(pendingView);
+  pendingView = '';
+});
+
+showNotice('storage-warning', registry.warning || '');
+for (const button of document.querySelectorAll('[data-view="add"]')) button.disabled = Boolean(registry.warning);
+renderDashboard();
+renderRegister();
