@@ -225,3 +225,6 @@ Test table follows the Week 8 structure: initial state, action, expected result,
 - Correction: added the listener, the confirmation message and the cancel path.
 - Retest: confirmation names the record, cancel returns to details, delete removes it. PASS.
 
+## Summary
+
+21 tests. 21 pass after correction. The failures above are the ones fixed during the build; the logic test page keeps the regression checks for age, BMI cutoffs, validation, filters, sorting, the id counter and storage.
