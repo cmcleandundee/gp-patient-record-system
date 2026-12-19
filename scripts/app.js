@@ -217,7 +217,14 @@ document.getElementById('delete-confirmation').addEventListener('submit', confir
 deleteDialog.addEventListener('close', function () {
   if (!deleteFinished && selectedPatient()) details.showModal();
 });
-form.addEventListener('input', renderPreview);
+form.addEventListener('input', function (event) {
+  if (event.target.getAttribute('aria-invalid') === 'true') {
+    const errors = validatePatient(readForm());
+    updateFieldError(event.target.name, errors[event.target.name]);
+    if (!form.querySelector('[aria-invalid="true"]')) showNotice('form-message', '');
+  }
+  renderPreview();
+});
 form.addEventListener('submit', savePatient);
 document.getElementById('discard-dialog').addEventListener('close', function () {
   const discardDialog = document.getElementById('discard-dialog');
