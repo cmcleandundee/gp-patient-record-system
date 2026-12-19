@@ -95,3 +95,133 @@ Test table follows the Week 8 structure: initial state, action, expected result,
 - Correction: compare dates of birth with the correct sign for each option and use name as the tie-break.
 - Retest: both age options and both BMI options return the expected order. PASS.
 
+## T09 - Cancelling delete closes the details dialog
+
+- Initial state: details open for P-1002.
+- Action: press Delete patient, then Cancel.
+- Expected: back on the details for P-1002.
+- Actual: both dialogs closed and the register sat behind them.
+- Diagnosis: the details dialog was closed before the confirmation and the cancel path never reopened it.
+- Correction: track whether the delete finished; reopen details on close when it did not.
+- Retest: Cancel returns to details, Delete removes the record and stays on the register. PASS.
+
+## T10 - Editing adds a second record
+
+- Initial state: details open for P-1003.
+- Action: change the weight and save.
+- Expected: one record, updated.
+- Actual: a new record appended and the old one stayed.
+- Diagnosis: the save branch only checked whether the id existed in the form, not whether the form was in edit mode.
+- Correction: keep `editingId` and replace the matching record in place.
+- Retest: record count stays at six and the weight updates. PASS.
+
+## T11 - Result count ignores the filters
+
+- Initial state: six patients, search "fraser".
+- Action: type the search.
+- Expected: "1 of 6 patients".
+- Actual: "6 of 6 patients".
+- Diagnosis: the count used the full array instead of the filtered rows.
+- Correction: count the returned matches and keep the total separate.
+- Retest: count matches the visible rows for every filter. PASS.
+
+## T12 - Wrong empty message when a filter hides everything
+
+- Initial state: six patients, search "zzz".
+- Action: read the empty panel.
+- Expected: "No matching patients" with a clear-filters action.
+- Actual: "No patients yet" with an add-patient action.
+- Diagnosis: the empty branch only looked at whether any rows were shown, not whether the register had records.
+- Correction: split empty register and no matches into separate branches with their own action.
+- Retest: both messages and actions are correct. PASS.
+
+## T13 - Malformed stored JSON breaks the register
+
+- Initial state: localStorage key set to `{oops`.
+- Action: load the page.
+- Expected: warning, empty register, add disabled.
+- Actual: uncaught SyntaxError, page half rendered.
+- Diagnosis: `JSON.parse` was outside a try/catch.
+- Correction: wrap parsing and record checks, show the storage warning and keep the bad value in place.
+- Retest: warning shown, no console error, add actions disabled. PASS.
+
+## T14 - Long email overflows the details dialog
+
+- Initial state: patient with a long email.
+- Action: open details at 360 px wide.
+- Expected: email wraps inside the dialog.
+- Actual: dialog scrolled sideways and the actions moved off screen.
+- Diagnosis: the first dialog styles were written before the long-email case was tried, so nothing wrapped the value.
+- Correction: `overflow-wrap: anywhere` on detail values and a max dialog height.
+- Retest: long email and long health note wrap, actions stay visible. PASS.
+
+## T15 - Save is active when storage is blocked
+
+- Initial state: storage blocked in browser settings.
+- Action: load the page.
+- Expected: warning, save disabled.
+- Actual: warning showed but Save patient stayed enabled and failed on submit.
+- Diagnosis: disabled state was only applied to the navigation buttons.
+- Correction: disable the save button when the registry has a warning.
+- Retest: save disabled, warning visible. PASS.
+
+## T16 - Names with markup rendered as HTML
+
+- Initial state: add form.
+- Action: save a patient named `<b>Jo</b>`.
+- Expected: the tags show as text.
+- Actual: bold "Jo" with the tags gone.
+- Diagnosis: rows and details were built with `innerHTML`.
+- Correction: build elements with `textContent`.
+- Retest: markup name displays literally in the row, card and details. PASS.
+
+## T17 - Focus lost after save and delete
+
+- Initial state: add form, valid values.
+- Action: save.
+- Expected: focus on the view heading, status announced.
+- Actual: focus fell back to body.
+- Diagnosis: focus was set before the scroll, so the browser moved the viewport after it and the heading ended up off screen.
+- Correction: scroll first, then focus the heading with `preventScroll`.
+- Retest: focus lands on "Patient register", status message announced. PASS.
+
+## T18 - Metric cards under 44 px at 360 px
+
+- Initial state: statistics view at 360 px, first mobile draft.
+- Action: measure a metric card.
+- Expected: at least a 44 px target.
+- Actual: the small-screen padding draft left the cards around 40 px before the value was added.
+- Diagnosis: the mobile block set padding but no minimum height.
+- Correction: `min-height: 104px` on metrics at the small breakpoint.
+- Retest: every metric target measures at least 44 px. PASS.
+
+## T19 - No card layout below 800 px
+
+- Initial state: register at 390 px, before the layout pass.
+- Action: open the page.
+- Expected: cards, not the table.
+- Actual: the table squashed and scrolled sideways.
+- Diagnosis: base styles were desktop-only and the media queries had not been written yet.
+- Correction: added the tablet and phone block, hid the table when cards show and let cells wrap above that.
+- Retest: table above 800 px, cards below, no overlap at either edge. PASS.
+
+## T20 - Field errors stay after cancel
+
+- Initial state: add form with an invalid height.
+- Action: submit, then cancel and reopen the form.
+- Expected: clean form with no error text.
+- Actual: height error and `aria-invalid` stayed.
+- Diagnosis: reset cleared values but not the error elements.
+- Correction: clear every field error in `openForm`.
+- Retest: reopened form is clean, invalid state gone. PASS.
+
+## T21 - Delete button did nothing
+
+- Initial state: details open for P-1004.
+- Action: press Delete patient.
+- Expected: a confirmation naming P-1004.
+- Actual: no dialog, no change.
+- Diagnosis: the button was in the footer but no click listener had been wired to it.
+- Correction: added the listener, the confirmation message and the cancel path.
+- Retest: confirmation names the record, cancel returns to details, delete removes it. PASS.
+
