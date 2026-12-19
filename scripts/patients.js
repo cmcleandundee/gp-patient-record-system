@@ -53,6 +53,47 @@ function isInRange(number, min, max) {
   return Number.isFinite(number) && number >= min && number <= max;
 }
 
+function validName(value, max) {
+  const text = value.normalize('NFC');
+  return text.length >= 2 && text.length <= max && /^\p{L}+(?:[ ’'\-]\p{L}+)*$/u.test(text);
+}
+
+function validatePatient(patient) {
+  const errors = {};
+  if (!validName(patient.firstName, 20)) errors.firstName = 'Enter 2 to 20 characters. Spaces, hyphens and apostrophes can go between letters.';
+  if (!validName(patient.lastName, 30)) errors.lastName = 'Enter 2 to 30 characters. Spaces, hyphens and apostrophes can go between letters.';
+  if (!isInRange(calculateAge(patient.dob), 0, 120)) errors.dob = 'Enter a real date of birth for someone aged 0 to 120.';
+  if (patient.sex !== 'Female' && patient.sex !== 'Male') errors.sex = 'Select Female or Male.';
+  if (!isInRange(patient.heightCm, 30, 200)) errors.heightCm = 'Enter a height between 30 and 200 cm.';
+  if (!isInRange(patient.weightKg, 1, 200)) errors.weightKg = 'Enter a weight between 1 and 200 kg.';
+  if (!/^07[0-9]{9}$/.test(patient.mobile)) errors.mobile = 'Enter 11 digits starting with 07, without spaces.';
+  if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(patient.email)) errors.email = 'Enter an email address like name@example.test.';
+  return errors;
+}
+
+function getStatistics(patients) {
+  const stats = {
+    female: 0, male: 0, female50: 0, femaleBmiTotal: 0, maleBmiTotal: 0,
+    counts: { Underweight: 0, Normal: 0, Overweight: 0, Obese: 0 }
+  };
+  const today = new Date();
+  for (const patient of patients) {
+    const bmi = calculateBmi(patient);
+    stats.counts[bmiCategory(bmi)]++;
+    if (patient.sex === 'Female') {
+      stats.female++;
+      stats.femaleBmiTotal += bmi;
+      if (calculateAge(patient.dob, today) >= 50) stats.female50++;
+    } else {
+      stats.male++;
+      stats.maleBmiTotal += bmi;
+    }
+  }
+  stats.averageFemale = stats.female ? (stats.femaleBmiTotal / stats.female).toFixed(2) : '—';
+  stats.averageMale = stats.male ? (stats.maleBmiTotal / stats.male).toFixed(2) : '—';
+  return stats;
+}
+
 function findMatchingPatients(patients, filters) {
   const matches = [];
   const today = new Date();
@@ -76,24 +117,6 @@ function findMatchingPatients(patients, filters) {
     return byName;
   });
   return matches;
-}
-
-function validName(value, max) {
-  const text = value.normalize('NFC');
-  return text.length >= 2 && text.length <= max && /^\p{L}+(?:[ ’'\-]\p{L}+)*$/u.test(text);
-}
-
-function validatePatient(patient) {
-  const errors = {};
-  if (!validName(patient.firstName, 20)) errors.firstName = 'Enter 2 to 20 characters. Spaces, hyphens and apostrophes can go between letters.';
-  if (!validName(patient.lastName, 30)) errors.lastName = 'Enter 2 to 30 characters. Spaces, hyphens and apostrophes can go between letters.';
-  if (!isInRange(calculateAge(patient.dob), 0, 120)) errors.dob = 'Enter a real date of birth for someone aged 0 to 120.';
-  if (patient.sex !== 'Female' && patient.sex !== 'Male') errors.sex = 'Select Female or Male.';
-  if (!isInRange(patient.heightCm, 30, 200)) errors.heightCm = 'Enter a height between 30 and 200 cm.';
-  if (!isInRange(patient.weightKg, 1, 200)) errors.weightKg = 'Enter a weight between 1 and 200 kg.';
-  if (!/^07[0-9]{9}$/.test(patient.mobile)) errors.mobile = 'Enter 11 digits starting with 07, without spaces.';
-  if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(patient.email)) errors.email = 'Enter an email address like name@example.test.';
-  return errors;
 }
 
 function nextAvailableNumber(patients) {
@@ -153,27 +176,4 @@ function storeRegistry(patients, nextNumber, loadedValue) {
   } catch {
     return { error: 'Could not save to this browser. Check whether storage is enabled or has space, then try again.' };
   }
-}
-
-function getStatistics(patients) {
-  const stats = {
-    female: 0, male: 0, female50: 0, femaleBmiTotal: 0, maleBmiTotal: 0,
-    counts: { Underweight: 0, Normal: 0, Overweight: 0, Obese: 0 }
-  };
-  const today = new Date();
-  for (const patient of patients) {
-    const bmi = calculateBmi(patient);
-    stats.counts[bmiCategory(bmi)]++;
-    if (patient.sex === 'Female') {
-      stats.female++;
-      stats.femaleBmiTotal += bmi;
-      if (calculateAge(patient.dob, today) >= 50) stats.female50++;
-    } else {
-      stats.male++;
-      stats.maleBmiTotal += bmi;
-    }
-  }
-  stats.averageFemale = stats.female ? (stats.femaleBmiTotal / stats.female).toFixed(2) : '—';
-  stats.averageMale = stats.male ? (stats.maleBmiTotal / stats.male).toFixed(2) : '—';
-  return stats;
 }
