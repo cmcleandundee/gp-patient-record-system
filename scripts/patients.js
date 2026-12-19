@@ -79,7 +79,8 @@ function findMatchingPatients(patients, filters) {
 }
 
 function validName(value, max) {
-  return value.length >= 2 && value.length <= max && /^\p{L}+(?:[ ’'\-]\p{L}+)*$/u.test(value);
+  const text = value.normalize('NFC');
+  return text.length >= 2 && text.length <= max && /^\p{L}+(?:[ ’'\-]\p{L}+)*$/u.test(text);
 }
 
 function validatePatient(patient) {
