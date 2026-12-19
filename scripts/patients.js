@@ -16,16 +16,16 @@ function patientName(patient) {
   return patient.firstName + ' ' + patient.lastName;
 }
 
-function calculateAge(value) {
+function calculateAge(value, today = new Date()) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
   const [year, month, day] = value.split('-').map(Number);
   const date = new Date(year, month - 1, day);
   if (date.getFullYear() !== year || date.getMonth() + 1 !== month || date.getDate() !== day) {
     return NaN;
   }
-  let age = new Date().getFullYear() - year;
-  const birthdayThisYear = new Date(new Date().getFullYear(), month - 1, day);
-  if (new Date() < birthdayThisYear) age--;
+  let age = today.getFullYear() - year;
+  const birthdayThisYear = new Date(today.getFullYear(), month - 1, day);
+  if (today < birthdayThisYear) age--;
   return age;
 }
 
