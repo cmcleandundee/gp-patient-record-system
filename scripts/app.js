@@ -443,6 +443,3 @@ function renderDashboard() {
 }
 
 // Logged while checking the button wiring in DevTools.
-function showGroupLog() {
-  console.log('group', minimumAge);
-}
