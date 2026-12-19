@@ -22,7 +22,7 @@ Home page, desktop settings, 17 Dec:
 
 ## Logic tests
 
-`tests/tests.html`: 94 passed, 0 failed.
+`tests/tests.html`: 96 passed, 0 failed.
 
 ![Logic test results](screenshots/logic-tests.jpg)
 
