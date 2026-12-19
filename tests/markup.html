@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Markup checks | Patient Record System</title>
+  <style>
+    body { margin: 0; padding: 24px; font: 15px/1.5 system-ui, sans-serif; color: #1b3144; background: #f2f6f8; }
+    main { max-width: 900px; margin: auto; }
+    h1 { margin: 0 0 6px; font-size: 28px; }
+    p { margin: 0 0 16px; color: #4e6475; }
+    .summary { padding: 12px 14px; margin: 18px 0; border: 1px solid #cfdae1; border-radius: 8px; background: #fff; font-weight: 700; }
+    .summary.pass { border-color: #9ccfb2; background: #ebf7ee; color: #1b5c3e; }
+    .summary.fail { border-color: #e9aeb8; background: #fff0f1; color: #862535; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #dde7eb; text-align: left; vertical-align: top; }
+    th { background: #eaf0f4; font-size: 13px; }
+    td.result { width: 74px; font-weight: 700; }
+    tr.fail td { background: #fff7f8; }
+    tr.fail td.message { color: #862535; }
+    code { font: 13px/1.4 ui-monospace, monospace; overflow-wrap: anywhere; }
+    iframe { width: 100%; height: 260px; margin-top: 18px; border: 1px solid #cfdae1; background: #fff; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Markup checks</h1>
+    <p>Static checks against index.html: labels, ids, headings, table headers and dialog names.</p>
+    <div class="summary" id="summary">Waiting for the page…</div>
+    <table>
+      <thead><tr><th scope="col">Result</th><th scope="col">Check</th><th scope="col">Detail</th></tr></thead>
+      <tbody id="results"></tbody>
+    </table>
+    <iframe id="page" src="../index.html" title="Page under test"></iframe>
+  </main>
+  <script src="markup.js"></script>
+</body>
+</html>
