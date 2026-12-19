@@ -37,6 +37,10 @@ The tests expect a served copy, not file://, because the markup page loads index
 
 `docs/test-log.md` has the test table, the bugs found and the retest results. `docs/manual-checklist.md` is the browser and device checklist used before submission.
 
+## Author
+
+Connor McLean, 2026.
+
 ## Notes
 
 - Data is stored under the key `gp_patient_record_system_v1`.
