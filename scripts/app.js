@@ -4,6 +4,7 @@ const registry = loadRegistry();
 const form = document.getElementById('patient-form');
 const details = document.getElementById('patient-dialog');
 const deleteDialog = document.getElementById('delete-dialog');
+const discardDialog = document.getElementById('discard-dialog');
 const search = document.getElementById('search');
 const sexFilter = document.getElementById('sex-filter');
 const categoryFilter = document.getElementById('category-filter');
@@ -52,8 +53,8 @@ function requestView(view) {
   if (view === currentView || (view === 'add' && currentView === 'form' && !editingId)) return;
   if (currentView === 'form' && initialFormValues !== JSON.stringify(rawFormValues())) {
     pendingView = view;
-    document.getElementById('discard-dialog').returnValue = '';
-    document.getElementById('discard-dialog').showModal();
+    discardDialog.returnValue = '';
+    discardDialog.showModal();
     return;
   }
   changeView(view);
@@ -226,8 +227,7 @@ form.addEventListener('input', function (event) {
   renderPreview();
 });
 form.addEventListener('submit', savePatient);
-document.getElementById('discard-dialog').addEventListener('close', function () {
-  const discardDialog = document.getElementById('discard-dialog');
+discardDialog.addEventListener('close', function () {
   if (discardDialog.returnValue === 'discard') changeView(pendingView);
   pendingView = '';
 });
