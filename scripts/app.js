@@ -40,8 +40,8 @@ function showView(view) {
     if (linkedView === view) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   }
-  document.getElementById(view + '-heading').focus({ preventScroll: true });
   window.scrollTo(0, 0);
+  document.getElementById(view + '-heading').focus({ preventScroll: true });
 }
 
 function rawFormValues() {
