@@ -131,9 +131,9 @@ function recordEntry(templateId, patient) {
   const bmi = calculateBmi(patient);
   const category = bmiCategory(bmi);
   const fields = { id: patient.id, sex: patient.sex, age: calculateAge(patient.dob), bmi: displayBmi(bmi), category };
-  for (const name of Object.keys(fields)) row.querySelector('[data-field="' + name + '"]').innerHTML = fields[name];
+  for (const name of Object.keys(fields)) row.querySelector('[data-field="' + name + '"]').textContent = fields[name];
   row.querySelector('.badge').dataset.category = category;
-  row.querySelector('.patient-name').innerHTML = patientName(patient);
+  row.querySelector('.patient-name').textContent = patientName(patient);
   const button = row.querySelector('[data-open]');
   button.dataset.open = patient.id;
   button.setAttribute('aria-label', 'View ' + patientName(patient) + ', ' + patient.id);
