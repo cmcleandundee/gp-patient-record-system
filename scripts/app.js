@@ -131,9 +131,9 @@ function recordEntry(templateId, patient) {
   const bmi = calculateBmi(patient);
   const category = bmiCategory(bmi);
   const fields = { id: patient.id, sex: patient.sex, age: calculateAge(patient.dob), bmi: displayBmi(bmi), category };
-  for (const name of Object.keys(fields)) row.querySelector('[data-field="' + name + '"]').innerHTML = fields[name];
+  for (const name of Object.keys(fields)) row.querySelector('[data-field="' + name + '"]').textContent = fields[name];
   row.querySelector('.badge').dataset.category = category;
-  row.querySelector('.patient-name').innerHTML = patientName(patient);
+  row.querySelector('.patient-name').textContent = patientName(patient);
   const button = row.querySelector('[data-open]');
   button.dataset.open = patient.id;
   button.setAttribute('aria-label', 'View ' + patientName(patient) + ', ' + patient.id);
@@ -217,7 +217,14 @@ document.getElementById('delete-confirmation').addEventListener('submit', confir
 deleteDialog.addEventListener('close', function () {
   if (!deleteFinished && selectedPatient()) details.showModal();
 });
-form.addEventListener('input', renderPreview);
+form.addEventListener('input', function (event) {
+  if (event.target.getAttribute('aria-invalid') === 'true') {
+    const errors = validatePatient(readForm());
+    updateFieldError(event.target.name, errors[event.target.name]);
+    if (!form.querySelector('[aria-invalid="true"]')) showNotice('form-message', '');
+  }
+  renderPreview();
+});
 form.addEventListener('submit', savePatient);
 document.getElementById('discard-dialog').addEventListener('close', function () {
   const discardDialog = document.getElementById('discard-dialog');
@@ -436,6 +443,3 @@ function renderDashboard() {
 }
 
 // Logged while checking the button wiring in DevTools.
-function showGroupLog() {
-  console.log('group', minimumAge);
-}
