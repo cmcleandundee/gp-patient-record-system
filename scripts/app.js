@@ -153,6 +153,8 @@ function displayErrors(errors) {
 
 function savePatient(event) {
   event.preventDefault();
+  // A second submit can arrive while the first is still finishing; the view has already moved on.
+  if (currentView !== 'form') return;
   const patient = readForm();
   const errors = validatePatient(patient);
   validationStarted = true;
