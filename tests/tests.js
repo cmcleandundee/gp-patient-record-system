@@ -200,6 +200,16 @@ check('bad date rejected', false, () => usableStoredPatient(patient({ id: 'P-100
 check('bad sex rejected', false, () => usableStoredPatient(patient({ id: 'P-1001', sex: 'Other' })));
 check('height under range rejected', false, () => usableStoredPatient(patient({ id: 'P-1001', heightCm: 20 })));
 check('weight under range rejected', false, () => usableStoredPatient(patient({ id: 'P-1001', weightKg: 0 })));
+check('empty first name rejected', false, () => usableStoredPatient(patient({ id: 'P-1001', firstName: '' })));
+check('one-letter first name rejected', false, () => usableStoredPatient(patient({ id: 'P-1001', firstName: 'J' })));
+check('invalid email rejected', false, () => usableStoredPatient(patient({ id: 'P-1001', email: 'a@bad_domain.test' })));
+check('three-digit mobile rejected', false, () => usableStoredPatient(patient({ id: 'P-1001', mobile: '077' })));
+check('future date of birth rejected', false, () => usableStoredPatient(patient({ id: 'P-1001', dob: '2099-01-01' })));
+check('record aged past 120 still accepted', true, () => {
+  const old = new Date(); old.setFullYear(old.getFullYear() - 121);
+  const [y, m, d] = [old.getFullYear(), old.getMonth() + 1, old.getDate()];
+  const dob = y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  return usableStoredPatient(patient({ id: 'P-1001', dob })); });
 
 function saved(records, next) { store.set(storageKey, JSON.stringify({ patients: records, nextNumber: next })); }
 function reset() { store.clear(); window.failWrites = false; }

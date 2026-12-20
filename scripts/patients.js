@@ -145,13 +145,15 @@ function nextAvailableNumber(patients) {
 
 function usableStoredPatient(patient) {
   const textFields = ['firstName', 'lastName', 'dob', 'mobile', 'email', 'healthInfo'];
-  return patient && /^P-[0-9]+$/.test(patient.id)
+  if (!(patient && /^P-[0-9]+$/.test(patient.id)
     && Number.isSafeInteger(Number(patient.id.slice(2)))
-    && textFields.every(function (field) { return typeof patient[field] === 'string'; })
-    && Number.isFinite(calculateAge(patient.dob))
-    && (patient.sex === 'Female' || patient.sex === 'Male')
-    && isInRange(patient.heightCm, 30, 200)
-    && isInRange(patient.weightKg, 1, 200);
+    && textFields.every(function (field) { return typeof patient[field] === 'string'; }))) {
+    return false;
+  }
+  const errors = validatePatient(patient);
+  // A record that has aged past 120 since it was saved is still readable.
+  if (errors.dob && calculateAge(patient.dob) > 120) delete errors.dob;
+  return Object.keys(errors).length === 0;
 }
 
 function loadRegistry() {
