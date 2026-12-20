@@ -1,6 +1,7 @@
 'use strict';
 
-const registry = loadRegistry();const form = document.getElementById('patient-form');
+const registry = loadRegistry();
+const form = document.getElementById('patient-form');
 const details = document.getElementById('patient-dialog');
 const deleteDialog = document.getElementById('delete-dialog');
 const discardDialog = document.getElementById('discard-dialog');
@@ -12,6 +13,7 @@ const fieldNames = ['firstName', 'lastName', 'dob', 'sex', 'heightCm', 'weightKg
 
 let currentView = 'register';
 let minimumAge = 0;
+let validationStarted = false;
 let editingId = '';
 let selectedId = '';
 let initialFormValues = '';
@@ -21,7 +23,7 @@ let deleteFinished = false;
 function showNotice(id, message) {
   const notice = document.getElementById(id);
   notice.hidden = !message;
-  notice.textContent = message;
+  if (notice.textContent !== message) notice.textContent = message;
 }
 
 function makeElement(tag, text = '', className = '') {
@@ -75,6 +77,8 @@ function updateFieldError(name, message) {
   const field = form.elements[name];
   const error = document.getElementById(name + '-error');
   if (!error) return;
+  if (error.textContent === (message || '') && error.hidden === !message &&
+      field.hasAttribute('aria-invalid') === Boolean(message)) return;
   if (message) field.setAttribute('aria-invalid', 'true');
   else field.removeAttribute('aria-invalid');
   error.textContent = message || '';
@@ -83,6 +87,7 @@ function updateFieldError(name, message) {
 
 function openForm(patient) {
   editingId = patient ? patient.id : '';
+  validationStarted = false;
   form.reset();
   for (const name of fieldNames) {
     if (patient) form.elements[name].value = patient[name];
@@ -132,21 +137,28 @@ function commitRegistry(patients, nextNumber) {
 }
 
 function reportFormError(message) {
+  validationStarted = false;
   showNotice('form-message', message);
   const notice = document.getElementById('form-message');
   notice.tabIndex = -1;
   notice.focus();
 }
 
+function displayErrors(errors) {
+  const count = Object.keys(errors).length;
+  for (const name of fieldNames) updateFieldError(name, errors[name]);
+  const noun = count === 1 ? ' field.' : ' fields.';
+  showNotice('form-message', count ? 'Check ' + count + ' highlighted' + noun : '');
+}
+
 function savePatient(event) {
   event.preventDefault();
   const patient = readForm();
   const errors = validatePatient(patient);
-  for (const name of fieldNames) updateFieldError(name, errors[name]);
+  validationStarted = true;
+  displayErrors(errors);
   const invalidFields = Object.keys(errors);
   if (invalidFields.length) {
-    const noun = invalidFields.length === 1 ? ' field.' : ' fields.';
-    showNotice('form-message', 'Check ' + invalidFields.length + ' highlighted' + noun);
     form.elements[invalidFields[0]].focus();
     return;
   }
@@ -364,6 +376,7 @@ function openDeleteConfirmation() {
   const patient = selectedPatient();
   if (!patient) return;
   deleteFinished = false;
+  showNotice('status', '');
   showNotice('delete-error', '');
   document.getElementById('delete-message').textContent = patientName(patient) + ' (' + patient.id + ') will be removed permanently.';
   details.close();
@@ -407,12 +420,8 @@ document.getElementById('empty-action').addEventListener('click', function () {
   if (registry.patients.length) clearFilters();
   else requestView('add');
 });
-form.addEventListener('input', function (event) {
-  if (event.target.getAttribute('aria-invalid') === 'true') {
-    const errors = validatePatient(readForm());
-    updateFieldError(event.target.name, errors[event.target.name]);
-    if (!form.querySelector('[aria-invalid="true"]')) showNotice('form-message', '');
-  }
+form.addEventListener('input', function () {
+  if (validationStarted) displayErrors(validatePatient(readForm()));
   renderPreview();
 });
 form.addEventListener('submit', savePatient);
@@ -431,8 +440,11 @@ deleteDialog.addEventListener('close', function () {
   if (!deleteFinished && selectedPatient()) details.showModal();
 });
 discardDialog.addEventListener('close', function () {
-  if (discardDialog.returnValue === 'discard') changeView(pendingView);
+  // A previous close event can arrive after this dialog has reopened.
+  if (discardDialog.open || !pendingView) return;
+  const destination = pendingView;
   pendingView = '';
+  if (discardDialog.returnValue === 'discard') changeView(destination);
 });
 
 showNotice('storage-warning', registry.warning || '');
