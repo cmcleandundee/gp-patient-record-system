@@ -123,7 +123,7 @@ group('Patient validation');
 check('valid patient has no errors', [], () => Object.keys(validatePatient(patient())));
 check('short first name', ['firstName'], () => Object.keys(validatePatient(patient({ firstName: 'A' }))));
 check('digit in last name', ['lastName'], () => Object.keys(validatePatient(patient({ lastName: 'Fraser2' }))));
-check('future date of birth', ['dob'], () => Object.keys(validatePatient(patient({ dob: (today.getFullYear() + 1) + '-01-01' }))));
+check('future date of birth', ['dob'], () => Object.keys(validatePatient(patient({ dob: (today.getFullYear() + 1) + '-01-01' }), today)));
 check('age over 120', ['dob'], () => Object.keys(validatePatient(patient({ dob: '1900-01-01' }))));
 check('missing sex', ['sex'], () => Object.keys(validatePatient(patient({ sex: '' }))));
 check('height below range', ['heightCm'], () => Object.keys(validatePatient(patient({ heightCm: 29 }))));
@@ -139,8 +139,18 @@ check('domain hyphen at start rejected', false, () => validEmail('name@-bad.test
 check('consecutive dots rejected', false, () => validEmail('a..b@c.test'));
 check('trailing dot rejected', false, () => validEmail('name.@c.test'));
 check('plus address and hyphen accepted', true, () => validEmail('name+tag@my-site.co.uk'));
+check('birthday tomorrow rejected for newborn', ['dob'], () =>
+  Object.keys(validatePatient(patient({ dob: '2026-12-18' }), today)));
 check('same accent in different Unicode forms', 1, () =>
   findMatchingPatients([patient({ firstName: 'Éva' })], { query: 'E\u0301va' }).length);
+
+check('120th birthday is valid', [], () =>
+  Object.keys(validatePatient(patient({ dob: '1906-12-17' }), today)));
+check('121st birthday is rejected', ['dob'], () =>
+  Object.keys(validatePatient(patient({ dob: '1905-12-17' }), today)));
+check('female 50+ includes the birthday but excludes tomorrow', 1, () =>
+  getStatistics([patient({ sex: 'Female', dob: '1976-12-17' }),
+    patient({ sex: 'Female', dob: '1976-12-18' })], today).female50);
 
 group('Statistics');
 const statsPatients = [
@@ -150,7 +160,7 @@ const statsPatients = [
 ];
 check('female count', 2, () => getStatistics(statsPatients).female);
 check('male count', 1, () => getStatistics(statsPatients).male);
-check('female 50 plus count', 1, () => getStatistics(statsPatients).female50);
+check('female 50 plus count', 1, () => getStatistics(statsPatients, today).female50);
 check('female average BMI', '23.61', () => getStatistics(statsPatients).averageFemale);
 check('male average BMI', '27.78', () => getStatistics(statsPatients).averageMale);
 check('category counts', { Underweight: 0, Normal: 1, Overweight: 2, Obese: 0 }, () => getStatistics(statsPatients).counts);
@@ -170,7 +180,7 @@ check('search by id', ['P-2'], () => ids(findMatchingPatients(list, Object.assig
 check('search by email', ['P-3'], () => ids(findMatchingPatients(list, Object.assign({}, blank, { query: 'sophie.campbell' }))));
 check('sex filter', ['P-2'], () => ids(findMatchingPatients(list, Object.assign({}, blank, { sex: 'Male' }))));
 check('category filter', ['P-3'], () => ids(findMatchingPatients(list, Object.assign({}, blank, { category: 'Underweight' }))));
-check('minimum age filter', ['P-2'], () => ids(findMatchingPatients(list, Object.assign({}, blank, { minimumAge: 50 }))));
+check('minimum age filter', ['P-2'], () => ids(findMatchingPatients(list, Object.assign({}, blank, { minimumAge: 50 }), today)));
 check('name sort', ['P-1', 'P-2', 'P-3'], () => ids(findMatchingPatients(list, Object.assign({}, blank, { sort: 'name' }))));
 check('name descending', ['P-3', 'P-2', 'P-1'], () => ids(findMatchingPatients(list, Object.assign({}, blank, { sort: 'name-desc' }))));
 check('age youngest first', ['P-3', 'P-1', 'P-2'], () => ids(findMatchingPatients(list, Object.assign({}, blank, { sort: 'age' }))));

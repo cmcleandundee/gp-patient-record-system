@@ -71,11 +71,11 @@ function validEmail(value) {
   );
 }
 
-function validatePatient(patient) {
+function validatePatient(patient, today = new Date()) {
   const errors = {};
   if (!validName(patient.firstName, 20)) errors.firstName = 'Enter 2 to 20 characters. Spaces, hyphens and apostrophes can go between letters.';
   if (!validName(patient.lastName, 30)) errors.lastName = 'Enter 2 to 30 characters. Spaces, hyphens and apostrophes can go between letters.';
-  if (!isInRange(calculateAge(patient.dob), 0, 120)) errors.dob = 'Enter a real date of birth for someone aged 0 to 120.';
+  if (!isInRange(calculateAge(patient.dob, today), 0, 120)) errors.dob = 'Enter a real date of birth for someone aged 0 to 120.';
   if (patient.sex !== 'Female' && patient.sex !== 'Male') errors.sex = 'Select Female or Male.';
   if (!isInRange(patient.heightCm, 30, 200)) errors.heightCm = 'Enter a height between 30 and 200 cm.';
   if (!isInRange(patient.weightKg, 1, 200)) errors.weightKg = 'Enter a weight between 1 and 200 kg.';
@@ -84,8 +84,7 @@ function validatePatient(patient) {
   return errors;
 }
 
-function getStatistics(patients) {
-  const today = new Date();
+function getStatistics(patients, today = new Date()) {
   const stats = {
     female: 0, male: 0, female50: 0, femaleBmiTotal: 0, maleBmiTotal: 0,
     counts: { Underweight: 0, Normal: 0, Overweight: 0, Obese: 0 }
@@ -111,8 +110,7 @@ function searchKey(text) {
   return text.normalize('NFC').toLowerCase();
 }
 
-function findMatchingPatients(patients, filters) {
-  const today = new Date();
+function findMatchingPatients(patients, filters, today = new Date()) {
   const matches = [];
   const query = searchKey(filters.query || '');
   for (const patient of patients) {
