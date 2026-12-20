@@ -133,6 +133,7 @@ dialog {
 }
 dialog::backdrop { background: #10283ba6; }
 .dialog-header { padding: 16px 20px; display: flex; justify-content: space-between; gap: 12px; align-items: center; border-bottom: 1px solid var(--line); }
+#form-intro, #delete-message { overflow-wrap: anywhere; }
 .dialog-header h2 { font-size: 23px; overflow-wrap: anywhere; }
 .dialog-header p { font-size: 13px; }
 #close-patient { width: 44px; padding: 0; flex: none; font-size: 22px; }
