@@ -134,6 +134,14 @@ check('spaced mobile rejected', ['mobile'], () => Object.keys(validatePatient(pa
 check('email without domain', ['email'], () => Object.keys(validatePatient(patient({ email: 'amelia@example' }))));
 check('email with space', ['email'], () => Object.keys(validatePatient(patient({ email: 'amel ia@example.test' }))));
 
+check('domain underscore rejected', false, () => validEmail('a@bad_domain.test'));
+check('domain hyphen at start rejected', false, () => validEmail('name@-bad.test'));
+check('consecutive dots rejected', false, () => validEmail('a..b@c.test'));
+check('trailing dot rejected', false, () => validEmail('name.@c.test'));
+check('plus address and hyphen accepted', true, () => validEmail('name+tag@my-site.co.uk'));
+check('same accent in different Unicode forms', 1, () =>
+  findMatchingPatients([patient({ firstName: 'Éva' })], { query: 'E\u0301va' }).length);
+
 group('Statistics');
 const statsPatients = [
   patient({ id: 'P-1', sex: 'Female', dob: '1960-05-04', heightCm: 160, weightKg: 50 }),

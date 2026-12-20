@@ -183,7 +183,7 @@ function savePatient(event) {
 
 function readFilters() {
   return {
-    query: search.value.trim().toLowerCase(), sex: sexFilter.value, category: categoryFilter.value,
+    query: search.value.trim(), sex: sexFilter.value, category: categoryFilter.value,
     sort: sort.value, minimumAge
   };
 }

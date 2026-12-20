@@ -58,6 +58,19 @@ function validName(value, max) {
   return text.length >= 2 && text.length <= max && /^\p{L}+(?:[ ’'\-]\p{L}+)*$/u.test(text);
 }
 
+// Accept common unquoted addresses with a dotted domain.
+function validEmail(value) {
+  const parts = value.split('@');
+  if (parts.length !== 2 || value.length > 254) return false;
+  const [local, domain] = parts;
+  const atom = /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+$/i;
+  if (local.length > 64 || !local.split('.').every(part => atom.test(part))) return false;
+  const labels = domain.split('.');
+  return labels.length >= 2 && labels.every(label =>
+    /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label)
+  );
+}
+
 function validatePatient(patient) {
   const errors = {};
   if (!validName(patient.firstName, 20)) errors.firstName = 'Enter 2 to 20 characters. Spaces, hyphens and apostrophes can go between letters.';
@@ -67,16 +80,16 @@ function validatePatient(patient) {
   if (!isInRange(patient.heightCm, 30, 200)) errors.heightCm = 'Enter a height between 30 and 200 cm.';
   if (!isInRange(patient.weightKg, 1, 200)) errors.weightKg = 'Enter a weight between 1 and 200 kg.';
   if (!/^07[0-9]{9}$/.test(patient.mobile)) errors.mobile = 'Enter 11 digits starting with 07, without spaces.';
-  if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(patient.email)) errors.email = 'Enter an email address like name@example.test.';
+  if (!validEmail(patient.email)) errors.email = 'Enter an email address like name@example.test.';
   return errors;
 }
 
 function getStatistics(patients) {
+  const today = new Date();
   const stats = {
     female: 0, male: 0, female50: 0, femaleBmiTotal: 0, maleBmiTotal: 0,
     counts: { Underweight: 0, Normal: 0, Overweight: 0, Obese: 0 }
   };
-  const today = new Date();
   for (const patient of patients) {
     const bmi = calculateBmi(patient);
     stats.counts[bmiCategory(bmi)]++;
@@ -94,12 +107,17 @@ function getStatistics(patients) {
   return stats;
 }
 
+function searchKey(text) {
+  return text.normalize('NFC').toLowerCase();
+}
+
 function findMatchingPatients(patients, filters) {
-  const matches = [];
   const today = new Date();
+  const matches = [];
+  const query = searchKey(filters.query || '');
   for (const patient of patients) {
-    const searchText = [patientName(patient), patient.id, patient.email, patient.mobile].join(' ').toLowerCase();
-    if (filters.query && !searchText.includes(filters.query)) continue;
+    const searchText = searchKey([patientName(patient), patient.id, patient.email, patient.mobile].join(' '));
+    if (query && !searchText.includes(query)) continue;
     if (filters.sex && patient.sex !== filters.sex) continue;
     if (filters.category && bmiCategory(calculateBmi(patient)) !== filters.category) continue;
     if (filters.minimumAge && calculateAge(patient.dob, today) < filters.minimumAge) continue;
